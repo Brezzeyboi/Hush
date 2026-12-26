@@ -97,7 +97,7 @@ small.jamCopy {display:block;font-size:13px;color:#99999e;padding:0 8px}
 #identityForm .setupFoot .butter:disabled {opacity:.5}
 
 /* Release links appear only once the latest public release has its APK. */
-html:not(.androidAvailable) #sheet .getHush { display: none }
+
 #sheet a.simple.getHush { display:flex; gap:10px; align-items:center; text-decoration: none; color: inherit; text-align: left }
 #sheet a.simple.getHush small { color: var(--accent); font-weight: 700 }
 #sheet p.getHush { margin: 16px auto 4px; font-size: 14px; line-height: 1.8 }

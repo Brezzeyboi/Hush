@@ -1,4 +1,3 @@
-"use strict";
 const ease = "cubic-bezier(.19,.84,.24,1)";
 const motionOK = () =>
   st.motion &&
@@ -692,8 +691,7 @@ const bannerClock = (() => {
 
 // Let the browser arbitrate touch gestures between the carousel and Home.
 // Only a mouse needs explicit drag support.
-function bindFeature(header, html = feature()) {
-  header._last = html;
+function bindFeature(header) {
   const rail = header.querySelector(".featureRail");
   const cards = Array.from(rail.children);
   const dots = header.querySelectorAll(".markers button");

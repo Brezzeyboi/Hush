@@ -1,10 +1,10 @@
 @font-face {
   font-family: Nunito;
-  src: url(Nunito_400Regular.ttf);
+  src: url(/Nunito_400Regular.ttf);
 }
 @font-face {
   font-family: Nunito;
-  src: url(Nunito_700Bold.ttf);
+  src: url(/Nunito_700Bold.ttf);
   font-weight: 700;
 }
 :root {
@@ -868,3 +868,5 @@ dialog a {
   animation: spin 1s linear infinite;
   fill: none !important;
 }
+
+#root { display: contents; }

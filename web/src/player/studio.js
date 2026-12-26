@@ -1,4 +1,3 @@
-"use strict";
 const inks = {Butter:"#ffe18a", Peach:"#ffb9a4", Mint:"#9be4c3", Iris:"#c4b9ff", Snow:"#f5f4f0"};
 function applyPalette(){
   const root=document.documentElement;
@@ -39,14 +38,6 @@ function avatarMarkup(photo=st.photo,name=st.nickname){
   if(typeof photo==="string" && /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(photo))
     return '<img class="face" src="'+photo+'" alt="">';
   return name ? esc(Array.from(name)[0].toUpperCase()) : I("UserRound");
-}
-function profileCard(){
-  const song=D[st.pin], minutes=Math.floor(Object.values(st.minutes).reduce((a,b)=>a+b,0)/60);
-  return '<div class="identity"><span class="portrait">'+avatarMarkup()+'</span><div>'+
-    copy(st.nickname||"Your profile",st.bio || "Saved on this device")+'</div>'+btn("editname","Edit","editChip")+'</div>'+
-    '<div class="counters">'+[[minutes>=60?Math.floor(minutes/60)+"h "+minutes%60+"m":minutes+"m","Listened"],[st.liked.length,"Likes"],[Object.keys(st.lists).length+st.saved.length,"Playlists"]]
-      .map(([n,label])=>'<div><b>'+n+'</b><small>'+label+'</small></div>').join("")+'</div>'+
-    (song?btn("playPin",cover(song.image)+copy(song.name,"Pinned · "+names(song))+I("Play"),"pinSong"):"");
 }
 function editor(setup=false){
   const identity=setup ? (draft.profile ??= {nickname:st.nickname||"",bio:st.bio||"",photo:st.photo||""}) : st;

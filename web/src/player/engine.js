@@ -1,4 +1,3 @@
-"use strict";
 // Match the queue's media-element interface without playing a second stream.
 // Time comes from Android. Interpolation only animates the UI between samples.
 class AndroidStream {

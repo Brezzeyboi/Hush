@@ -1,30 +1,5 @@
 // Static resources only. Navigation always respects the private site's sign-in gate.
-const VERSION = "hush-ui-19.1";
-const files = [
-  "/style.css", "/desktop.js", "/desktop.css",
-  "/studio.css", "/android.js",
-  "/studio.js",
-  "/connect.js", "/connect.css", "/metadata.js", "/rooms.js",
-  "/player.css", "/volume.js",
-  "/charm.css",
-  "/plus.css",
-  "/Nunito_400Regular.ttf",
-  "/Nunito_700Bold.ttf",
-  "/app.js",
-  "/engine.js",
-  "/handoff.js",
-  "/feed.js",
-  "/motion.js",
-  "/feed.css",
-  "/plus.js",
-  "/listening.js",
-  "/sync.js",
-  "/catalog.json",
-  "/glyphs.js",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/icon-180.png",
-];
+const VERSION = "hush-react-1";
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", (e) =>
   e.waitUntil(
@@ -57,7 +32,7 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  if (!files.includes(u.pathname)) return;
+  if (!/^\/[\w-]+[.](js|css|ttf|png)$/.test(u.pathname)) return;
   e.respondWith(
     (async () => {
       const cache = await caches.open(VERSION);

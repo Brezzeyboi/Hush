@@ -3,7 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tools="$ANDROID_HOME/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
 platform="$ANDROID_HOME/platforms/android-35/android.jar"
-assets=../web/public
+assets=../web/dist
+if [[ ! -s "$assets/index.html" ]]; then (cd ../web && npm ci && npm run build); fi
 out=build
 rm -rf "$out"
 mkdir -p "$out"/{gen,dex,classes,res/drawable}

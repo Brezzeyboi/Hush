@@ -1,4 +1,3 @@
-"use strict";
 // Catalogue data lives separately from the personal library. Only saved, queued
 // or played tracks get written to the main store.
 const feed = {
@@ -768,287 +767,29 @@ function buildShelves(profile, ranked, live, signature) {
     }
   }
 }
-function featureCard(r) {
-  const active = r && cur()?.id === r.id && !audio.paused;
-  // All three playback surfaces must read from the same catalogue entry.
-  const art = r ? url(D[r.id]?.image) : "";
-  return (
-    '<div class="featureCard" role="group" aria-roledescription="slide">' +
-    '<div class="horizon" data-art="' +
-    esc(art) +
-    '">' +
-    (art
-      ? '<img class="vista" src="' +
-        esc(art) +
-        '" alt="" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()">'
-      : "") +
-    "</div>" +
-    '<div class="featureBase">' +
-    (r
-      ? '<div class="between">' +
-        btn(
-          r.action,
-          '<span class="grow"><small class="cap">' +
-            esc(r.info) +
-            '</small><h1 class="cut">' +
-            esc(r.name) +
-            '</h1><small class="cut">' +
-            esc(r.sub) +
-            "</small></span>",
-          "grow left",
-        ) +
-        ic(
-          active ? "toggle" : r.play,
-          active ? "Pause" : "Play",
-          (active ? "Pause " : "Play ") + r.name,
-          "circle fill heroPlay",
-        ) +
-        "</div>"
-      : feed.error
-        ? block("refreshHome", "Retry discovery", "RefreshCw")
-        : '<div class="waitLines"></div>') +
-    "</div></div>"
-  );
-}
-function feature() {
-  return (
-    '<div class="featureRail" role="region" aria-label="Featured music" aria-roledescription="carousel">' +
-    (feed.decks.length ? feed.decks.map(featureCard).join("") : featureCard()) +
-    "</div>" +
-    '<div class="between topLine"><h1>Home</h1><div class="row">' +
-    ic(
-      "refreshHome",
-      "RefreshCw",
-      "Refresh Home",
-      feed.loading ? "spinning" : "",
-    ) +
-    btn(
-      "profile",
-      typeof avatarMarkup==="function" ? avatarMarkup() : I("UserRound"),
-      "avatar",
-      "Profile and settings",
-    ) +
-    "</div></div>" +
-    (feed.decks.length > 1
-      ? '<div class="markers">' +
-        feed.decks
-          .map((d, i) =>
-            btn(
-              "slide " + i,
-              "<i></i>",
-              "",
-              "Show " + d.info,
-            ),
-          )
-          .join("") +
-        "</div>"
-      : "")
-  );
-}
-function shelf(title, items, key) {
-  if (!items.length) return "";
-  return (
-    head(
-      title,
-      key === "daily"
-        ? ic(
-            "welcome",
-            "SlidersHorizontal",
-            "Tune recommendations",
-            "tuneFeed",
-          )
-        : "",
-    ) +
-    '<div class="shelf" data-row="' +
-    key +
-    '">' +
-    items
-      .map((x) =>
-        btn(
-          x.action,
-          cover(x.image, x.round ? "round" : "") +
-            '<b class="cut">' +
-            esc(x.name) +
-            "</b>" +
-            (x.sub ? '<small class="cut">' + esc(x.sub) + "</small>" : ""),
-          "card",
-        ),
-      )
-      .join("") +
-    "</div>"
-  );
-}
-function songShelf(key, compact=false) {
-  const list=feed.rows?.[key];
-  if(!list) return "";
-  const more=btn("mix "+list.id,"See all"+I("ChevronRight"),"moreFeed","See all · "+list.name);
-  const limit=compact ? Math.min(9,Math.floor(list.ids.length/3)*3) : 6;
-  const items=list.ids.slice(0,limit).map((id,i)=>{
-    const song=D[id], play="feature "+list.id+" "+i;
-    if(compact) return '<div class="track">'+btn(play,cover(song.image)+copy(shortName(song.name),compactNames(song)),"left grow")+
-      ic("menu "+id,"Ellipsis","Options for "+song.name,"more")+'</div>';
-    return btn(play,cover(song.image)+'<b class="cut">'+esc(shortName(song.name))+'</b><small class="cut">'+esc(compactNames(song))+'</small>',"card");
+function renderHome(){
+  const list=value=>value && ({id:value.id,name:value.name,
+    songs:value.ids.slice(0,9).filter(id=>D[id]).map(id=>songProps(D[id],true))});
+  const artists=st.artists.length?st.artists.map(item=>({...item,round:true,action:"detail artists "+item.id})):feed.suggested||[];
+  const old=page.querySelector(".feature");
+  ui.home(page,{
+    decks:feed.decks.map(item=>({...item,image:D[item.id]?.image,active:cur()?.id===item.id&&!audio.paused})),
+    loading:feed.loading, error:feed.error, history:feed.history, picks:feed.picks, personal:savedContext(),
+    artists,hasArtists:st.artists.length>0,releases:feed.releases, moods:moodTags, photo:st.photo, name:st.nickname,
+    rows:Object.fromEntries(Object.entries(feed.rows||{}).map(([id,data])=>[id,list(data)])),
+    chart:feed.chart?{...list(feed.chart),name:"Trending now"}:undefined
   });
-  return head(list.name,more)+'<div class="shelf '+(compact?"pickGrid":"")+'" data-row="'+key+'">'+items.join("")+'</div>';
+  const feature=page.querySelector(".feature");
+  if(feature!==old)bindFeature(feature);
 }
-function homeSections() {
-  const chart = feed.chart;
-  let trend = "";
-  if (chart) {
-    trend =
-      head(
-        "Trending now",
-        btn("mix " + chart.id, "See all" + I("ChevronRight"), "moreFeed"),
-      ) +
-      chart.ids
-        .slice(0, 4)
-        .map(
-          (id, i) =>
-            '<div class="track rank">' +
-            btn(
-              "feature " + chart.id + " " + i,
-              '<span class="rankNo">' +
-                (i + 1) +
-                "</span>" +
-                cover(D[id].image) +
-                copy(shortName(D[id].name), compactNames(D[id])),
-              "left grow",
-            ) +
-            ic("menu " + id, "Ellipsis", "Options for " + D[id].name, "more") +
-            "</div>",
-        )
-        .join("");
-  }
-  return (
-    (feed.error
-      ? btn(
-          "refreshHome",
-          I("CloudOff") +
-            (feed.chart
-              ? "Showing saved results · Retry"
-              : "Connect to refresh · Retry"),
-          "muted offline",
-        )
-      : "") +
-    shelf("Recently played", feed.history, "recent") +
-    songShelf("quick",true) +
-    shelf(
-      savedContext() ? "Made for you" : "Discover mixes",
-      feed.picks,
-      "daily",
-    ) +
-    (!feed.picks.length && !feed.error
-      ? '<div class="waitCards"><i></i><i></i><i></i></div>'
-      : "") +
-    songShelf("because") +
-    (st.artists.length
-      ? shelf(
-          "Your artists",
-          st.artists.map((a) => ({
-            ...a,
-            round: true,
-            action: "detail artists " + a.id,
-          })),
-          "artists",
-        )
-      : shelf("Artists to explore",feed.suggested||[],"artists")) +
-    songShelf("repeat") +
-    trend +
-    shelf("New releases", feed.releases, "latest") +
-    Object.keys(feed.rows||{}).filter(key=>key.startsWith("lang-")).map(key=>songShelf(key)).join("") +
-    moods() +
-    btn(
-      "favorites",
-      I("UsersRound") +
-        copy(
-          st.artists.length ? "Edit favourite artists" : "Choose artists",
-          "Tune your recommendations",
-        ) +
-        I("ChevronRight"),
-      "simple tune",
-    )
-  );
-}
-function home() {
-  return (
-    '<div class="banner feature">' +
-    feature() +
-    '</div><section id="homeSections">' +
-    homeSections() +
-    "</section>"
-  );
-}
-function repaintFeed() {
-  if (afterReturn(repaintFeed)) return;
-  if (view === "search" && !query.trim()) {
-    results();
-    return;
-  }
-  const root = $("#homeSections");
-  if (view !== "home" || !root) return;
-  const scroll = page.scrollTop;
-  const offsets = Array.from(root.querySelectorAll(".shelf")).map((el) => [
-    el.dataset.row,
-    el.scrollLeft,
-  ]);
-  const header = page.querySelector(".feature");
-  const html = feature();
-  if (html !== header._last) {
-    const prev = header.querySelector(".featureCard:not([aria-hidden]) .horizon");
-    header.innerHTML = html;
-    bindFeature(header, html);
-    const next = header.querySelector(".featureCard:not([aria-hidden]) .horizon");
-    if (next && prev?.dataset.art !== next.dataset.art) {
-      motion(next, [{opacity: 0.25}, {opacity: 1}], 380);
-      motion(next.nextElementSibling, [
-        {opacity: 0.15, translate: "0 10px"}, {opacity: 1, translate: "0 0"},
-      ], 405);
-    }
-  }
-  const content = homeSections();
-  if (root._last !== content) {
-    const wasEmpty = !!root.querySelector(".waitCards");
-    const before = root.querySelector("[data-row=daily] button")?.dataset.do;
-    const previousY = root
-      .querySelector("[data-row=daily]")
-      ?.getBoundingClientRect().top;
-    const hadRecent = !!root.querySelector("[data-row=recent]");
-    root.innerHTML = content;
-    root._last = content;
-    for (const [name, x] of offsets) {
-      const el = root.querySelector('[data-row="' + name + '"]');
-      if (el) el.scrollLeft = x;
-    }
-    const daily = root.querySelector("[data-row=daily]");
-    if (previousY < 0 && daily)
-      page.scrollTop = scroll + daily.getBoundingClientRect().top - previousY;
-    if (daily && before !== daily.firstElementChild?.dataset.do) {
-      Array.from(daily.children)
-        .slice(0, 4)
-        .forEach((el, i) =>
-          motion(
-            el,
-            [
-              { opacity: 0.25, translate: "12px 0" },
-              { opacity: 1, translate: "0 0" },
-            ],
-            435,
-            48 * i,
-          ),
-        );
-    }
-    if (!hadRecent)
-      motion(
-        root.querySelector("[data-row=recent]"),
-        [
-          { opacity: 0, translate: "0 -13px" },
-          { opacity: 1, translate: "0 0" },
-        ],
-        480,
-      );
-    if (!wasEmpty && previousY < 0 && daily) {window.refreshDesktop?.();return;}
-  }
-  page.scrollTop = scroll;
+function repaintFeed(){
+  if(afterReturn(repaintFeed))return;
+  if(view==="search"&&!query.trim())return results();
+  if(view!=="home"||!$("#homeSections"))return;
+  const daily=page.querySelector("[data-row=daily]");
+  const y=daily?.getBoundingClientRect().top;
+  renderHome();
+  if(y<0 && daily.isConnected)page.scrollTop+=daily.getBoundingClientRect().top-y;
   window.refreshDesktop?.();
 }
 const moodTags = [
@@ -1059,38 +800,6 @@ const moodTags = [
   ["Rain", "CloudRain"],
   ["Road trip", "Route"],
 ];
-function moods() {
-  return (
-    head("Explore moods") +
-    '<div class="moods">' +
-    moodTags
-      .map(([name, icon], i) =>
-        btn("mood " + i, I(icon) + "<b>" + name + "</b>", "mood"),
-      )
-      .join("") +
-    "</div>"
-  );
-}
-function discoverSearch() {
-  return (
-    head("Discover") +
-    (feed.releases.length
-      ? feed.releases
-          .slice(0, 3)
-          .map((a) => entry(a, "albums"))
-          .join("")
-      : feed.ranked
-          .slice(0, 3)
-          .map((i) =>
-            btn(
-              "single " + i,
-              cover(D[i].image) + copy(D[i].name, names(D[i])),
-              "simple",
-            ),
-          )
-          .join(""))
-  );
-}
 function feedAction(cmd) {
   const [a, b, c] = cmd.split(" ");
   if(a==="rowStep") {

@@ -1,4 +1,3 @@
-"use strict";
 // One Hush player and queue for both transports. Each listener resolves the
 // shared catalogue IDs independently. No files, stream URLs or profile photos.
 let room=null;
@@ -14,11 +13,7 @@ function receiveJam(){
     history.replaceState({},"",location.pathname);
     if(window.HushAndroid)window.offerJam(id);
     else{
-      show("Join Jam",'<div class="jamArt"><i></i><i></i><i></i></div>'+
-        '<h2 class="jamHeading">Where do you want to listen?</h2><p class="jamCopy">You choose when to start listening.</p>'+
-        '<a class="pill wideButton jamOpen" href="hush://jam/'+id+'">Open in Hush</a>'+
-        btn("stayWeb "+id,"Stay on web","pill ghost wideButton")+
-        androidDownloadLink("invite"));
+      show("Join Jam",ui.invite(id));
     }
     return true;
   }
@@ -154,7 +149,7 @@ async function pollLocal(r){
   catch{if(room===r&&Date.now()-(r.last||r.started)>10000)stopJam("Jam ended or Wi-Fi disconnected");}
   finally{r.busy=false;}
 }
-const relayOrigin="https://huush.vercel.app";
+const relayOrigin=import.meta.env.VITE_JAM_ORIGIN || "https://huush.vercel.app";
 async function relay(body,closing=false){
   const response=await fetch(relayOrigin+"/api/room",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify(body),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",keepalive:closing,signal:AbortSignal.timeout(9000)});

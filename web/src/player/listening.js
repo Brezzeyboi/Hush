@@ -1,4 +1,3 @@
-"use strict";
 // Recommendation signals use elapsed listening time, not a seeked position.
 let sessionSong;
 function heard(t, now = performance.now()) {
@@ -103,7 +102,7 @@ function setupStep(step) {
     btn(more?"setupPage 3":"setupNext","Next"+I("ChevronRight"),"butter")+
     '</div>' + (window.HushAndroid && !more && !st.recent.length && !st.liked.length ?
       btn("restoreStart","Import my library","restoreStart") +
-      '<input id="setupBackup" type="file" accept="application/json,.json" hidden>' : '')+(!more ? androidDownloadLink("invite") : "")+'</section>');
+      '<input id="setupBackup" type="file" accept="application/json,.json" hidden>' : '')+(!more ? '<div id="setupDownload"></div>' : "")+'</section>');
   const backup=sheet.querySelector?.("#setupBackup");
   if(backup) backup.onchange=()=>{if(backup.files[0]) restoreBackup(backup.files[0]);};
   syncDraft();
@@ -172,14 +171,6 @@ async function openLocal() {
   });
   localStore = db;
   for (const t of Object.values(st.local || {})) D[t.id] = t;
-}
-function localLibrary() {
-  const ids = Object.keys(st.local || {}).filter(id => D[id]);
-  return '<input type="file" id="audioFiles" accept="audio/*" multiple hidden>' +
-    block("importAudio","Add audio files","FolderOpen") +
-    '<p class="muted">' + (window.HushAndroid ? "Play these files offline. " : "Available while Hush is open. ") +
-    'Only add music you have permission to store. Files stay on this device.</p>' +
-    rows(ids, "device");
 }
 async function addAudio(files) {
   if (!files.length) return;

@@ -1,4 +1,3 @@
-"use strict";
 // A handoff carries catalogue ID and elapsed milliseconds only. Always ask
 // the receiving listener before replacing their queue or starting audio.
 const siteOrigin="https://huush.vercel.app";

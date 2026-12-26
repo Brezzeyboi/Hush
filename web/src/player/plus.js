@@ -1,4 +1,3 @@
-"use strict";
 const defaults = {
   background: "adaptive",
   motion: true,
@@ -30,7 +29,7 @@ window.addEventListener("appinstalled", () => {
 });
 function launch() {
   document.body.classList.toggle("still", !st.motion);
-  if (!window.HushAndroid && "serviceWorker" in navigator && window.self === window.top)
+  if (import.meta.env.PROD && !window.HushAndroid && "serviceWorker" in navigator && window.self === window.top)
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   const where = new URL(location.href).searchParams.get("open");
   if (where) {
@@ -705,47 +704,15 @@ const pref = (key, title, detail = "") =>
   "</span>" +
   (detail ? "<small>" + esc(detail) + "</small>" : "") +
   '<span aria-hidden="true" class="toggleTrack"></span></button>';
-function settingGroup(title, content) {
-  return '<section class="preferenceGroup"><h3>' + esc(title) + "</h3>" + content + "</section>";
+function settings(){
+  const sleep=st.sleepEnd?"End of track":st.sleep>Date.now()?Math.ceil((st.sleep-Date.now())/60000)+" min":"Off";
+  show("Player settings",ui.settings({sleep,vinyl:st.vinyl,autoplay:st.autoplay,quality:st.quality,android:!!window.HushAndroid}),"settings");
 }
-function settings() {
-  const sleep = st.sleepEnd ? "End of track" : st.sleep > Date.now()
-    ? Math.ceil((st.sleep - Date.now()) / 60000) + " min" : "Off";
-  const quality = [96, 160, 320].map(rate =>
-    btn("quality " + rate, rate + " kbps", st.quality === rate ? "picked" : "")
-  ).join("");
-  const sound = '<div class="quality"><b>Stream quality</b>' +
-    '<div class="timeChoices" role="group" aria-label="Stream quality">' + quality +
-    "</div><small>Applies to the next song when available.</small></div>" +
-    block("sound", "Equaliser", "SlidersVertical") +
-    block("effects", "Audio effects", "AudioLines");
-  const playerOptions = block("appearance", "Appearance", "Palette", st.vinyl ? "Vinyl" : "Immersive") +
-    pref("autoplay", "Autoplay similar songs") + block("sleep", "Sleep timer", "Moon", sleep);
-  const androidOptions = window.HushAndroid ? settingGroup("Android",
-    block("notifications", "Media controls & island", "Smartphone") +
-    block("pinPlayer", "Add home screen widget", "Disc3")) : "";
-  show("Player settings",
-    settingGroup("Player", playerOptions) + androidOptions + settingGroup("Sound", sound) +
-    settingGroup("Library & app", block("data", "Library backup", "FolderHeart") +
-      androidDownloadLink() + block("about", "About Hush", "Info")), "settings");
-}
-function profile() {
-  show("Profile", profileCard() +
-      block("jam", "Jam", "UsersRound", jamLink() ? "Live" : "") +
-      androidDownloadLink() +
-      block("appearance","Personalisation","Palette",st.vinyl?"Vinyl":"Immersive") +
-      block("settings", "Player settings", "Settings2") +
-      block("stats", "Listening stats", "ChartNoAxesColumn") +
-      block("queue", "Queue", "ListMusic") +
-      block("devices","Switch device","Devices") +
-      block("sleep", "Sleep timer", "Moon") +
-      block("welcome", "Music preferences", "Languages", languageSummary()) +
-      block("favorites", "Choose artists", "UsersRound") +
-      block("data", "Library and imports", "FolderHeart") +
-      (!window.HushAndroid && !standalone() ? block("install", "Install web app", "Smartphone") : "") +
-      block("about", "About Hush", "Info"),
-    "profile",
-  );
+function profile(){
+  show("Profile",ui.profile({name:st.nickname,photo:st.photo,bio:st.bio,pin:D[st.pin]?songProps(D[st.pin]):undefined,
+    minutes:Math.floor(Object.values(st.minutes).reduce((sum,m)=>sum+m,0)/60),likes:st.liked.length,
+    lists:Object.keys(st.lists).length+st.saved.length,vinyl:st.vinyl,live:!!jamLink(),
+    languages:languageSummary(),install:!window.HushAndroid&&!standalone()}),"profile");
 }
 function favorites() {
   const picks = uniq([

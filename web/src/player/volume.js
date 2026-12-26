@@ -1,4 +1,3 @@
-"use strict";
 // Hush's own level stays independent of Android's shared media stream.
 // The native engine applies it alongside audio ducking and sleep fades.
 let musicLevel=browserAudio.volume;

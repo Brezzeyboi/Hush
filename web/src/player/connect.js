@@ -1,4 +1,3 @@
-"use strict";
 // Spotify supplies track credits. Playback and library entries always use Hush's catalogue.
 function spotifyRef(text){
   const match=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/|embed\/)?(track|album|playlist)\/|spotify:(track|album|playlist):)([a-z0-9]{22})\/?(?:[?#].*)?$/i.exec(text.trim());

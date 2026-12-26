@@ -1,10 +1,10 @@
 "use strict";
 // Hush line drawings on a shared 24-unit grid.
-const ring = "M12 2.8a9.2 9.2 0 1 1-.01 0Z";
+export const ring = "M12 2.8a9.2 9.2 0 1 1-.01 0Z";
 const tiny = "M12 9a3 3 0 1 1-.01 0Z";
 const cloud = "M7 18H6a4.4 4.4 0 0 1-.5-8.8A6.3 6.3 0 0 1 18 10a4 4 0 0 1 0 8h-1";
 const sleeve = "M4 5Q4 3 6 3h12q2 0 2 2v14q0 3-2.4 1.7L12 17l-5.6 3.7Q4 22 4 19Z";
-const glyphs={
+export const glyphs: Record<string,string> ={
   Speaker:"M3 9h4l5-4q1-.8 1 .6v12.8q0 1.4-1 .6l-5-4H3q-1 0-1-1v-4q0-1 1-1ZM16.6 9a4.8 4.8 0 0 1 0 6M19.4 6a9 9 0 0 1 0 12",
   Quiet:"M3 9h4l5-4q1-.8 1 .6v12.8q0 1.4-1 .6l-5-4H3q-1 0-1-1v-4q0-1 1-1ZM17 10l4 4m0-4-4 4",
   Bluetooth:"M5 7l13 10-6 5V2l6 5L5 17",
@@ -55,7 +55,3 @@ const glyphs={
   Copy:"M5 15H3V4h12v2M8 9h12v12H8Z",
   Palette:"M12 3C0 3 0 20 11 21c7 1-2-7 5-7s7-11-4-11ZM7 11v.3M11 7v.3M16 8v.3"
 };
-function I(n) {
-  const inside=n==="Ellipsis" ? [5,12,19].map(x=>'<circle cx="'+x+'" cy="12" r="1.7" fill="currentColor" stroke="none"/>').join("") : '<path d="'+(glyphs[n]||ring)+'"/>';
-  return '<svg aria-hidden="true" viewBox="0 0 24 24" class="glyph '+(n==="LoaderCircle"?"loading":"")+'" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none">'+inside+"</svg>";
-}

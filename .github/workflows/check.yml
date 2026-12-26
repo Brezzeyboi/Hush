@@ -1,14 +1,18 @@
 name: Check Hush
 on:
   push:
-    paths: ['web/**', 'tests/**', '.github/workflows/check.yml']
+    paths: ['web/**', '.github/workflows/check.yml']
   pull_request:
-    paths: ['web/**', 'tests/**', '.github/workflows/check.yml']
+    paths: ['web/**', '.github/workflows/check.yml']
 permissions:
   contents: read
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,8 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check scripts and test Android download links
-        if: hashFiles('web/public/index.html') != ''
-        run: |
-          find web -name '*.js' -print0 | xargs -0 -r -n1 node --check
-          node --test tests/*.test.mjs
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm run smoke

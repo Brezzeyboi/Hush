@@ -1,4 +1,3 @@
-"use strict";
 const deskMode=matchMedia("(min-width:990px)");
 const sidePlayer=matchMedia("(min-width:760px)");
 function refreshDesktop(){

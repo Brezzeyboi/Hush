@@ -2,7 +2,7 @@ name: Android build
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'web/public/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'web/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,10 +18,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Check the bundled player
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test and bundle React for WebView
+        working-directory: web
         run: |
-          node --test tests/*.test.mjs
-          find web/public -name '*.js' -print0 | xargs -0 -n1 node --check
+          npm ci
+          npm test
+          npm run build
       - name: Compile, align and verify Android app
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
