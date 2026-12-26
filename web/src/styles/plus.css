@@ -291,9 +291,28 @@ dialog.words .lyricSong {
   position: relative;
 }
 
-.languages {display:flex; flex-wrap:wrap; gap:9px; margin:18px 0}
-.languages button {font-size:15px; min-height:43px; padding:0 17px}
-.wordsTimed {white-space:pre-wrap}
-.sing .wordsTimed span {color:#aca899;transition:color .12s}
-.sing .wordsTimed span.sung {color:var(--accent)}
-#page .lib > p {line-height:1.5;font-size:14px}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 18px 0;
+}
+.languages button {
+  font-size: 15px;
+  min-height: 43px;
+  padding: 0 17px;
+}
+.wordsTimed {
+  white-space: pre-wrap;
+}
+.sing .wordsTimed span {
+  color: #aca899;
+  transition: color 0.12s;
+}
+.sing .wordsTimed span.sung {
+  color: var(--accent);
+}
+#page .lib > p {
+  line-height: 1.5;
+  font-size: 14px;
+}

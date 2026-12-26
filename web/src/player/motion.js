@@ -31,17 +31,20 @@ function dockOffset(index, delta, size) {
 }
 // A tap works anywhere. Starting on the selected icon also lets a thumb
 // slide the highlight across the dock and release to navigate.
-dock.addEventListener("pointerdown", e => {
-  if(typeof window!=="undefined" && window.innerWidth>=990)return;
+dock.addEventListener("pointerdown", (e) => {
+  if (typeof window !== "undefined" && window.innerWidth >= 990) return;
   const button = e.target.closest("button[aria-current]");
   if (!button || !e.isPrimary || e.button !== 0) return;
   dockDrag = {
-    id: e.pointerId, x: e.clientX, y: e.clientY,
-    index: dockButtons.indexOf(button), size: button.offsetWidth,
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    index: dockButtons.indexOf(button),
+    size: button.offsetWidth,
     active: false,
   };
 });
-dock.addEventListener("pointermove", e => {
+dock.addEventListener("pointermove", (e) => {
   const g = dockDrag;
   if (!g || e.pointerId !== g.id) return;
   const dx = e.clientX - g.x;
@@ -51,7 +54,8 @@ dock.addEventListener("pointermove", e => {
     g.active = true;
     dock.classList.add("scrubbing");
   }
-  if (motionOK()) dock.style.setProperty("--drag", dockOffset(g.index, dx, g.size) + "px");
+  if (motionOK())
+    dock.style.setProperty("--drag", dockOffset(g.index, dx, g.size) + "px");
 });
 function endDockDrag(e) {
   const g = dockDrag;
@@ -64,14 +68,16 @@ function endDockDrag(e) {
   dock.classList.remove("scrubbing");
   dock.style.removeProperty("--drag");
   if (e.type !== "pointerup") return;
-  const step = Math.round(dockOffset(g.index, e.clientX - g.x, g.size) / g.size);
+  const step = Math.round(
+    dockOffset(g.index, e.clientX - g.x, g.size) / g.size,
+  );
   if (step && Math.abs(e.clientY - g.y) < 78) {
     const destination = g.index + step;
     dockButtons[destination].focus({ preventScroll: true });
     action(roots[destination]);
   }
 }
-for (const event of ["pointerup","pointercancel","lostpointercapture"])
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
   dock.addEventListener(event, endDockDrag);
 const detailArt = ".coverDock > .art";
 const routeEase = "cubic-bezier(.26,.74,.18,1)";
@@ -365,7 +371,7 @@ function postRoute({ source, restore, dir, tabChange }) {
   }
   if (tabChange && dir)
     motion(
-      $('nav [aria-current] svg'),
+      $("nav [aria-current] svg"),
       [
         { scale: 0.85, translate: "0 2px" },
         { scale: 1.04, offset: 0.62 },
@@ -609,22 +615,36 @@ document.addEventListener(
 // One clock for Home, regardless of how often catalogue updates replace it.
 // Touch ownership lasts through pointercancel when native panning takes over.
 const bannerClock = (() => {
-  let timer, frame, running, touching = false;
+  let timer,
+    frame,
+    running,
+    touching = false;
   const pointers = new Set();
   function canRun(rail) {
-    return rail && page.contains(rail) && rail.children.length > 1 &&
-      view === "home" && st.rotateHome && motionOK() && !document.hidden &&
-      !sheet.open && !player.classList.contains("open") &&
-      !touching && !pointers.size && !rail.parentElement.querySelector(":focus-visible") &&
-      page.scrollTop < rail.clientHeight * 0.45;
+    return (
+      rail &&
+      page.contains(rail) &&
+      rail.children.length > 1 &&
+      view === "home" &&
+      st.rotateHome &&
+      motionOK() &&
+      !document.hidden &&
+      !sheet.open &&
+      !player.classList.contains("open") &&
+      !touching &&
+      !pointers.size &&
+      !rail.parentElement.querySelector(":focus-visible") &&
+      page.scrollTop < rail.clientHeight * 0.45
+    );
   }
   function settle() {
     if (!running) return;
     cancelAnimationFrame(frame);
-    const {rail, first, from, count, progress} = running;
+    const { rail, first, from, count, progress } = running;
     running = null;
     first.style.removeProperty("transform");
-    rail.scrollLeft = ((from + Math.round(progress)) % count) * rail.clientWidth;
+    rail.scrollLeft =
+      ((from + Math.round(progress)) % count) * rail.clientWidth;
     rail.classList.remove("rotating");
     rail.syncPosition();
   }
@@ -637,14 +657,15 @@ const bannerClock = (() => {
   function advance() {
     const rail = page.querySelector(".featureRail");
     if (!canRun(rail)) return;
-    const count = rail.children.length, first = rail.firstElementChild;
+    const count = rail.children.length,
+      first = rail.firstElementChild;
     const from = Math.round(rail.scrollLeft / rail.clientWidth);
     rail.classList.add("rotating");
     // Extend the scroll area while wrapping so the last cover
     // rolls directly into the first, with no duplicate buttons or IDs.
     if (from === count - 1)
       first.style.transform = "translateX(" + count * 100 + "%)";
-    running = {rail, first, count, from, progress: 0};
+    running = { rail, first, count, from, progress: 0 };
     const start = performance.now();
     function animate(now) {
       if (!canRun(rail)) return settle();
@@ -666,7 +687,7 @@ const bannerClock = (() => {
     touching = !!e.touches.length;
     reset();
   }
-  const passive = {capture: true, passive: true};
+  const passive = { capture: true, passive: true };
   for (const type of ["pointerdown", "pointerup", "pointercancel"])
     document.addEventListener(type, pointer, passive);
   for (const type of ["touchstart", "touchend", "touchcancel"])
@@ -682,11 +703,14 @@ const bannerClock = (() => {
     });
   document.addEventListener("visibilitychange", reset);
   sheet.addEventListener("close", reset);
-  page.addEventListener("scroll", reset, {passive: true});
+  page.addEventListener("scroll", reset, { passive: true });
   page.addEventListener("focusin", reset);
   page.addEventListener("focusout", () => queueMicrotask(reset));
-  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", reset);
-  return {reset, moving: () => !!running};
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
+    "change",
+    reset,
+  );
+  return { reset, moving: () => !!running };
 })();
 
 // Let the browser arbitrate touch gestures between the carousel and Home.
@@ -698,13 +722,15 @@ function bindFeature(header) {
   let current = -1;
   function sync() {
     if (!page.contains(rail) || !rail.clientWidth) return;
-    const i = Math.max(0, Math.round(rail.scrollLeft / rail.clientWidth)) % cards.length;
+    const i =
+      Math.max(0, Math.round(rail.scrollLeft / rail.clientWidth)) %
+      cards.length;
     if (current === i) return;
     feed.slide = current = i;
     cards.forEach((card, j) => {
       if (i === j) card.removeAttribute("aria-hidden");
       else card.setAttribute("aria-hidden", "true");
-      card.querySelectorAll("button").forEach(button => {
+      card.querySelectorAll("button").forEach((button) => {
         button.tabIndex = i === j ? 0 : -1;
       });
     });
@@ -720,26 +746,36 @@ function bindFeature(header) {
   bannerClock.reset();
   if (cards.length < 2) return;
   let autoScroll = false;
-  rail.addEventListener("scroll", () => {
-    sync();
-    if (bannerClock.moving()) autoScroll = true;
-    else if (!autoScroll) bannerClock.reset();
-  }, {passive: true});
+  rail.addEventListener(
+    "scroll",
+    () => {
+      sync();
+      if (bannerClock.moving()) autoScroll = true;
+      else if (!autoScroll) bannerClock.reset();
+    },
+    { passive: true },
+  );
   rail.addEventListener("scrollend", () => {
     if (!bannerClock.moving()) autoScroll = false;
   });
   header.addEventListener("keydown", stepFeature);
   let drag;
-  rail.addEventListener("pointerdown", e => {
+  rail.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
-    drag = {id: e.pointerId, x: e.clientX, y: e.clientY,
-      left: rail.scrollLeft, index: current};
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      left: rail.scrollLeft,
+      index: current,
+    };
   });
-  rail.addEventListener("pointermove", e => {
+  rail.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = drag.x - e.clientX;
     if (!drag.active) {
-      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(e.clientY - drag.y)) return;
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(e.clientY - drag.y))
+        return;
       drag.active = true;
       rail.setPointerCapture(drag.id);
       rail.classList.add("dragging");
@@ -755,7 +791,8 @@ function bindFeature(header) {
     ignoreClick = Date.now() + 120;
     rail.classList.remove("dragging");
     const dx = g.x - e.clientX;
-    const step = e.type === "pointerup" && Math.abs(dx) > 40 ? Math.sign(dx) : 0;
+    const step =
+      e.type === "pointerup" && Math.abs(dx) > 40 ? Math.sign(dx) : 0;
     changeSlide(g.index + step);
   }
   rail.addEventListener("pointerleave", () => {
@@ -767,17 +804,22 @@ function bindFeature(header) {
 function stepFeature(e) {
   if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
   e.preventDefault();
-  const i = Math.min(feed.decks.length - 1,
-    Math.max(0, feed.slide + (e.key === "ArrowRight" ? 1 : -1)));
-  page.querySelectorAll(".markers button")[i]?.focus({preventScroll: true});
+  const i = Math.min(
+    feed.decks.length - 1,
+    Math.max(0, feed.slide + (e.key === "ArrowRight" ? 1 : -1)),
+  );
+  page.querySelectorAll(".markers button")[i]?.focus({ preventScroll: true });
   changeSlide(i);
 }
 function updateParallax() {
   const rail = page.querySelector(".featureRail");
   if (rail && motionOK())
-    rail.style.setProperty("--parallax", Math.min(65, page.scrollTop * 0.19) + "px");
+    rail.style.setProperty(
+      "--parallax",
+      Math.min(65, page.scrollTop * 0.19) + "px",
+    );
 }
-page.addEventListener("scroll", updateParallax, {passive: true});
+page.addEventListener("scroll", updateParallax, { passive: true });
 
 // The mini player supplies the starting rectangles. The actual full player
 // elements are the moving pieces, so audio and controls never get cloned.
@@ -1017,7 +1059,7 @@ function resetTransition() {
   player.classList.remove("travelling");
   morph.active = false;
   morph.layout = null;
-  if(!morph.needsPaint) setProgress();
+  if (!morph.needsPaint) setProgress();
   if (morph.needsPaint) {
     morph.needsPaint = false;
     paint();
@@ -1091,7 +1133,11 @@ function bindDrag(source, opening) {
     gesture = {
       source,
       opening,
-      canSkip: !morph.active && !opening && !!e.target.closest(".jacket") && st.queue.length > 1,
+      canSkip:
+        !morph.active &&
+        !opening &&
+        !!e.target.closest(".jacket") &&
+        st.queue.length > 1,
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
@@ -1153,11 +1199,11 @@ window.addEventListener(
     }
     g.p = clamp01(g.base + dy / g.travel);
     if (morph.active) {
-      if(g.frameQueued)return;
-      g.frameQueued=true;
+      if (g.frameQueued) return;
+      g.frameQueued = true;
       cancelAnimationFrame(morph.frame);
       morph.frame = requestAnimationFrame(() => {
-        g.frameQueued=false;
+        g.frameQueued = false;
         if (gesture === g && morph.active) drawPlayer(g.p);
       });
     }

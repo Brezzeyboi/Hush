@@ -869,4 +869,6 @@ dialog a {
   fill: none !important;
 }
 
-#root { display: contents; }
+#root {
+  display: contents;
+}

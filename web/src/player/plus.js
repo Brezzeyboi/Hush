@@ -29,7 +29,12 @@ window.addEventListener("appinstalled", () => {
 });
 function launch() {
   document.body.classList.toggle("still", !st.motion);
-  if (import.meta.env.PROD && !window.HushAndroid && "serviceWorker" in navigator && window.self === window.top)
+  if (
+    import.meta.env.PROD &&
+    !window.HushAndroid &&
+    "serviceWorker" in navigator &&
+    window.self === window.top
+  )
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   const where = new URL(location.href).searchParams.get("open");
   if (where) {
@@ -37,15 +42,21 @@ function launch() {
     if (where === "player") openPlayer();
     if (where === "library" || where === "search") go(where);
   }
-  if (!navigator.onLine && Object.keys(st.local || {}).length) { tab = "On device"; go("library"); }
-  else if (!navigator.onLine) toast("Offline. Add audio from Library.");
+  if (!navigator.onLine && Object.keys(st.local || {}).length) {
+    tab = "On device";
+    go("library");
+  } else if (!navigator.onLine) toast("Offline. Add audio from Library.");
 }
 window.addEventListener("offline", () =>
   toast("Offline. Streaming needs a connection."),
 );
 window.addEventListener("online", () => toast("Back online"));
 function openPlayer() {
-  if(!selected || !cur()){ if(cur()) queue(); else go("search"); return; }
+  if (!selected || !cur()) {
+    if (cur()) queue();
+    else go("search");
+    return;
+  }
   if (!narrow() || player.classList.contains("open")) return;
   history.pushState({ player: true }, "");
   player.scrollTop = 0;
@@ -135,15 +146,15 @@ document.addEventListener(
 );
 function restoreOrder() {
   const ids = st.original || collection(st.origin)?.ids || [];
-  const rest = st.queue.map((id, index) => ({id, index}));
+  const rest = st.queue.map((id, index) => ({ id, index }));
   const ordered = [];
   for (const id of ids) {
-    const i = rest.findIndex(item => item.id === id);
+    const i = rest.findIndex((item) => item.id === id);
     if (i >= 0) ordered.push(...rest.splice(i, 1));
   }
   ordered.push(...rest);
-  st.index = ordered.findIndex(item => item.index === st.index);
-  st.queue = ordered.map(item => item.id);
+  st.index = ordered.findIndex((item) => item.index === st.index);
+  st.queue = ordered.map((item) => item.id);
 }
 function albumShelf(ids) {
   const list = uniq(ids.map((i) => D[i].album?.id))
@@ -328,7 +339,13 @@ function queue(id = "") {
     ids = editing ? st.lists[id].ids : st.queue;
   const top = editing
     ? ""
-    : block("jam","Jam","UsersRound",jamLink() ? "Manage" : "Invite friends") + btn("create queue", "Save as playlist", "pill ghost") +
+    : block(
+        "jam",
+        "Jam",
+        "UsersRound",
+        jamLink() ? "Manage" : "Invite friends",
+      ) +
+      btn("create queue", "Save as playlist", "pill ghost") +
       block(
         "option autoplay",
         "Autoplay similar songs",
@@ -620,7 +637,9 @@ function restoreBackup(file) {
           link: url(t.link),
           duration: Number(t.duration) || 0,
           language: String(t.language || "").slice(0, 40),
-          rates: t.streams.map((u,i) => url(u) ? Number(t.rates?.[i]) || 0 : null).filter(n => n !== null),
+          rates: t.streams
+            .map((u, i) => (url(u) ? Number(t.rates?.[i]) || 0 : null))
+            .filter((n) => n !== null),
           streams: t.streams.filter((u) => url(u)),
           artists: t.artists.map(clean).filter((a) => safeId(a.id)),
           album:
@@ -677,7 +696,7 @@ function exportBackup() {
   ];
   let songs = uniq([...st.liked, ...lists.flatMap((x) => x.ids)])
     .map((i) => D[i])
-    .filter(t => t && !t.local);
+    .filter((t) => t && !t.local);
   let data = JSON.stringify({
     format: "hush-1",
     songs,
@@ -704,15 +723,44 @@ const pref = (key, title, detail = "") =>
   "</span>" +
   (detail ? "<small>" + esc(detail) + "</small>" : "") +
   '<span aria-hidden="true" class="toggleTrack"></span></button>';
-function settings(){
-  const sleep=st.sleepEnd?"End of track":st.sleep>Date.now()?Math.ceil((st.sleep-Date.now())/60000)+" min":"Off";
-  show("Player settings",ui.settings({sleep,vinyl:st.vinyl,autoplay:st.autoplay,quality:st.quality,android:!!window.HushAndroid}),"settings");
+function settings() {
+  const sleep = st.sleepEnd
+    ? "End of track"
+    : st.sleep > Date.now()
+      ? Math.ceil((st.sleep - Date.now()) / 60000) + " min"
+      : "Off";
+  show(
+    "Player settings",
+    ui.settings({
+      sleep,
+      vinyl: st.vinyl,
+      autoplay: st.autoplay,
+      quality: st.quality,
+      android: !!window.HushAndroid,
+    }),
+    "settings",
+  );
 }
-function profile(){
-  show("Profile",ui.profile({name:st.nickname,photo:st.photo,bio:st.bio,pin:D[st.pin]?songProps(D[st.pin]):undefined,
-    minutes:Math.floor(Object.values(st.minutes).reduce((sum,m)=>sum+m,0)/60),likes:st.liked.length,
-    lists:Object.keys(st.lists).length+st.saved.length,vinyl:st.vinyl,live:!!jamLink(),
-    languages:languageSummary(),install:!window.HushAndroid&&!standalone()}),"profile");
+function profile() {
+  show(
+    "Profile",
+    ui.profile({
+      name: st.nickname,
+      photo: st.photo,
+      bio: st.bio,
+      pin: D[st.pin] ? songProps(D[st.pin]) : undefined,
+      minutes: Math.floor(
+        Object.values(st.minutes).reduce((sum, m) => sum + m, 0) / 60,
+      ),
+      likes: st.liked.length,
+      lists: Object.keys(st.lists).length + st.saved.length,
+      vinyl: st.vinyl,
+      live: !!jamLink(),
+      languages: languageSummary(),
+      install: !window.HushAndroid && !standalone(),
+    }),
+    "profile",
+  );
 }
 function favorites() {
   const picks = uniq([
@@ -751,7 +799,7 @@ function storage() {
     "Your library",
     "<p>Your songs and playlists are saved in this browser. Back up before switching devices or clearing site data.</p>" +
       cloudControl() +
-      block("spotify","Import from Spotify","ListMusic") +
+      block("spotify", "Import from Spotify", "ListMusic") +
       block("importLink", "Import JioSaavn playlist", "Link2") +
       block("export", "Export library", "Download") +
       block("restore", "Restore from backup", "Upload") +
@@ -759,63 +807,104 @@ function storage() {
   );
   $("#backup").onchange = (e) => restoreBackup(e.target.files[0]);
 }
-let sleepChoice=30;
-function sleepPanel(edit=false) {
-  const active = !edit && (st.sleepEnd || st.sleep>Date.now());
-  sleepChoice = st.sleepEnd ? "end" : st.sleep>Date.now() ? Math.ceil((st.sleep-Date.now())/60000) : 30;
-  const art = '<svg class="crescent" viewBox="0 0 160 94" aria-hidden="true">'+
-    '<path d="M87 10C61 5 41 29 47 53s33 35 53 21q12-8 14-21C84 64 65 32 87 10Z" fill="#ffe498"/>'+
-    '<path d="M57 48q4 6 9 0m8 7q4 6 9 0" fill="none" stroke="#3a2b21" stroke-linecap="round" stroke-width="3"/>'+
-    '<g fill="#f1ba8a"><ellipse cx="55" cy="54" rx="5" ry="2.5"/><ellipse cx="85" cy="62" rx="5" ry="2.5"/></g>'+
+let sleepChoice = 30;
+function sleepPanel(edit = false) {
+  const active = !edit && (st.sleepEnd || st.sleep > Date.now());
+  sleepChoice = st.sleepEnd
+    ? "end"
+    : st.sleep > Date.now()
+      ? Math.ceil((st.sleep - Date.now()) / 60000)
+      : 30;
+  const art =
+    '<svg class="crescent" viewBox="0 0 160 94" aria-hidden="true">' +
+    '<path d="M87 10C61 5 41 29 47 53s33 35 53 21q12-8 14-21C84 64 65 32 87 10Z" fill="#ffe498"/>' +
+    '<path d="M57 48q4 6 9 0m8 7q4 6 9 0" fill="none" stroke="#3a2b21" stroke-linecap="round" stroke-width="3"/>' +
+    '<g fill="#f1ba8a"><ellipse cx="55" cy="54" rx="5" ry="2.5"/><ellipse cx="85" cy="62" rx="5" ry="2.5"/></g>' +
     '<path class="stars" d="M107 6q1 11 10 11-9 1-10 12-1-11-10-12 9 0 10-11M30 32q1 7 7 7-6 1-7 8-1-7-7-8 6 0 7-7M132 55q1 6 6 6-5 1-6 7-1-6-6-7 5 0 6-6" fill="#fff1c7"/></svg>';
-  show("Sleep timer", '<div class="bedtime">'+art+
-    '<h1 id="count"></h1><p id="until"></p>'+
-    (active ? '<div class="setupFoot">'+btn("editTimer","Change","autoLang")+btn("timer 0","Cancel timer","butter")+"</div>" :
-    '<div class="timeChoices">'+[15,30,45,60].map(n=>btn("mins "+n,n+" min")).join("")+"</div>"+
-    '<div class="minuteAdjust">'+ic("adjust -1","Minus","One minute less")+
-      btn("mins end",I("Disc3")+"End of song")+ic("adjust 1","Plus","One minute more")+"</div>"+
-    pref("snooze","Fade out gently",st.snooze ? "30 sec" : "Off")+
-    btn("timer custom","Start timer","butter startTimer"))+"</div>");
-  $(".bedtime").dataset.running=String(!!active);
+  show(
+    "Sleep timer",
+    '<div class="bedtime">' +
+      art +
+      '<h1 id="count"></h1><p id="until"></p>' +
+      (active
+        ? '<div class="setupFoot">' +
+          btn("editTimer", "Change", "autoLang") +
+          btn("timer 0", "Cancel timer", "butter") +
+          "</div>"
+        : '<div class="timeChoices">' +
+          [15, 30, 45, 60].map((n) => btn("mins " + n, n + " min")).join("") +
+          "</div>" +
+          '<div class="minuteAdjust">' +
+          ic("adjust -1", "Minus", "One minute less") +
+          btn("mins end", I("Disc3") + "End of song") +
+          ic("adjust 1", "Plus", "One minute more") +
+          "</div>" +
+          pref("snooze", "Fade out gently", st.snooze ? "30 sec" : "Off") +
+          btn("timer custom", "Start timer", "butter startTimer")) +
+      "</div>",
+  );
+  $(".bedtime").dataset.running = String(!!active);
   timerCopy();
 }
 function timerCopy() {
-  document.body.classList.toggle("timed",!!st.sleepEnd || st.sleep>Date.now());
-  if(!sheet.open || !$(".bedtime")) return;
-  const active = $(".bedtime").dataset.running==="true";
-  if(active && !st.sleepEnd && !st.sleep) return sleepPanel();
-  const end = active ? st.sleepEnd : sleepChoice==="end";
-  const stamp = active ? st.sleep : Date.now()+sleepChoice*60000;
-  const counter = end ? "End of song" : active ?
-    time(Math.max(0,Math.ceil((stamp-Date.now())/1000)))+" left" : sleepChoice+" min";
-  const hint = end ? "Music will pause when this song ends." :
-    "Music will pause at "+new Date(stamp).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".";
-  if($("#count").textContent!==counter) $("#count").textContent=counter;
-  if($("#until").textContent!==hint) $("#until").textContent=hint;
-  if(!active) {
-    for(const b of sheet.querySelectorAll('[data-do^="mins "]'))
-      b.setAttribute("aria-pressed",String(b.dataset.do==="mins "+sleepChoice));
-    const label=end ? "Stop after this song" : "Start timer";
-    if($(".startTimer").textContent!==label) $(".startTimer").textContent=label;
+  document.body.classList.toggle(
+    "timed",
+    !!st.sleepEnd || st.sleep > Date.now(),
+  );
+  if (!sheet.open || !$(".bedtime")) return;
+  const active = $(".bedtime").dataset.running === "true";
+  if (active && !st.sleepEnd && !st.sleep) return sleepPanel();
+  const end = active ? st.sleepEnd : sleepChoice === "end";
+  const stamp = active ? st.sleep : Date.now() + sleepChoice * 60000;
+  const counter = end
+    ? "End of song"
+    : active
+      ? time(Math.max(0, Math.ceil((stamp - Date.now()) / 1000))) + " left"
+      : sleepChoice + " min";
+  const hint = end
+    ? "Music will pause when this song ends."
+    : "Music will pause at " +
+      new Date(stamp).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      }) +
+      ".";
+  if ($("#count").textContent !== counter) $("#count").textContent = counter;
+  if ($("#until").textContent !== hint) $("#until").textContent = hint;
+  if (!active) {
+    for (const b of sheet.querySelectorAll('[data-do^="mins "]'))
+      b.setAttribute(
+        "aria-pressed",
+        String(b.dataset.do === "mins " + sleepChoice),
+      );
+    const label = end ? "Stop after this song" : "Start timer";
+    if ($(".startTimer").textContent !== label)
+      $(".startTimer").textContent = label;
   }
 }
 function setSleep(b) {
-  const choice=b==="custom"?sleepChoice:0;
-  st.sleepEnd = choice==="end";
-  st.sleep = choice && !st.sleepEnd ? Date.now()+choice*60000 : 0;
-  if(st.snooze && choice && audio!==standardAudio) initSound();
-  if(graph) {
+  const choice = b === "custom" ? sleepChoice : 0;
+  st.sleepEnd = choice === "end";
+  st.sleep = choice && !st.sleepEnd ? Date.now() + choice * 60000 : 0;
+  if (st.snooze && choice && audio !== standardAudio) initSound();
+  if (graph) {
     graph.master.gain.cancelScheduledValues(graph.ctx.currentTime);
-    graph.master.gain.value=1;
-    graph.sleepTarget=null;
+    graph.master.gain.value = 1;
+    graph.sleepTarget = null;
   }
   save();
   sheet.close();
   timerCopy();
-  toast(!choice ? "Sleep timer off" : st.sleepEnd ? "Pausing after this song" : "Pausing in "+choice+" min");
+  toast(
+    !choice
+      ? "Sleep timer off"
+      : st.sleepEnd
+        ? "Pausing after this song"
+        : "Pausing in " + choice + " min",
+  );
 }
 // A timer that expired while the app was closed must not pause a fresh play.
-if (st.sleep && st.sleep<=Date.now()) st.sleep=0;
+if (st.sleep && st.sleep <= Date.now()) st.sleep = 0;
 setInterval(() => {
   timerCopy();
   let secs =
@@ -833,9 +922,9 @@ setInterval(() => {
     secs = Infinity;
   }
   const target = st.snooze ? Math.min(1, Math.max(0, secs / 30)) : 1;
-  if(audio===standardAudio && audio.readyState && audio.level!==target) {
-    audio.level=target;
-    audio.send("volume",Math.round(target*1000));
+  if (audio === standardAudio && audio.readyState && audio.level !== target) {
+    audio.level = target;
+    audio.send("volume", Math.round(target * 1000));
   }
   if (graph) {
     if (graph.sleepTarget !== target) {
@@ -891,7 +980,7 @@ function buildEffects(ctx, src, gain, filters, last) {
     bass,
     wet,
     matrix,
-    inputs: new Map([[audio===standardAudio ? browserAudio : audio, first]]),
+    inputs: new Map([[audio === standardAudio ? browserAudio : audio, first]]),
   };
 }
 function applyEffects() {
@@ -977,7 +1066,8 @@ async function suggest() {
   let song = cur(),
     last = st.queue.length;
   if (
-    song.local || !st.autoplay ||
+    song.local ||
+    !st.autoplay ||
     st.repeat ||
     st.sleepEnd ||
     st.index !== last - 1 ||
@@ -986,21 +1076,47 @@ async function suggest() {
     return;
   suggestedFor = song.id;
   // Use primary performers and collaborators. The final credit can be a lyricist.
-  const artists=song.artists.filter(a=>a.id).slice(0,2);
-  const choices=artists.flatMap(a=>byArtist(a.id).map(t=>t.id));
-  await Promise.allSettled(artists.map(async a=>{
-    const result=await api("artists/"+a.id+"/songs?page=0&limit=20",7500);
-    choices.push(...tracks(result.songs));
-  }));
+  const artists = song.artists.filter((a) => a.id).slice(0, 2);
+  const choices = artists.flatMap((a) => byArtist(a.id).map((t) => t.id));
+  await Promise.allSettled(
+    artists.map(async (a) => {
+      const result = await api(
+        "artists/" + a.id + "/songs?page=0&limit=20",
+        7500,
+      );
+      choices.push(...tracks(result.songs));
+    }),
+  );
   indexTracks();
-  if (song.id !== cur()?.id || !st.autoplay || st.queue.length !== last ||
-      st.repeat || st.sleepEnd || st.index !== last - 1) return;
+  if (
+    song.id !== cur()?.id ||
+    !st.autoplay ||
+    st.queue.length !== last ||
+    st.repeat ||
+    st.sleepEnd ||
+    st.index !== last - 1
+  )
+    return;
   const queued = new Set(st.queue);
-  const pool = uniq([...choices, ...(feed.ranked || []), ...(feed.chart?.ids || []), ...(feed.fresh?.ids || [])]);
-  const titleKey=t=>shortName(t.name).toLowerCase()+"|"+(t.artists[0]?.id||"");
-  const heardTitles=new Set([...queued].filter(id=>D[id]).map(id=>titleKey(D[id])));
-  const add = rankTracks(pool.filter(id=>D[id] && !queued.has(id) && !heardTitles.has(titleKey(D[id]))),
-    taste(),dayKey()+song.id,song).slice(0,6);
+  const pool = uniq([
+    ...choices,
+    ...(feed.ranked || []),
+    ...(feed.chart?.ids || []),
+    ...(feed.fresh?.ids || []),
+  ]);
+  const titleKey = (t) =>
+    shortName(t.name).toLowerCase() + "|" + (t.artists[0]?.id || "");
+  const heardTitles = new Set(
+    [...queued].filter((id) => D[id]).map((id) => titleKey(D[id])),
+  );
+  const add = rankTracks(
+    pool.filter(
+      (id) => D[id] && !queued.has(id) && !heardTitles.has(titleKey(D[id])),
+    ),
+    taste(),
+    dayKey() + song.id,
+    song,
+  ).slice(0, 6);
   if (add.length) {
     st.queue.push(...add);
     save();
@@ -1010,13 +1126,20 @@ async function suggest() {
   }
 }
 function transitionTick(ended = false) {
-  if (!played || (audio.paused && !ended) || !audio.duration || mixing || audio.seeking)
+  if (
+    !played ||
+    (audio.paused && !ended) ||
+    !audio.duration ||
+    mixing ||
+    audio.seeking
+  )
     return;
   if (audio.duration - audio.currentTime < 45) suggest();
   const next = nextSong(),
     remaining = audio.duration - audio.currentTime;
   if (
-    !next || next.local ||
+    !next ||
+    next.local ||
     (!st.fade && !st.continuous) ||
     remaining > Math.max(14, st.fade + 6) ||
     !graph ||
@@ -1042,7 +1165,12 @@ function transitionTick(ended = false) {
     spare.src = nextStream;
     spare.load();
   }
-  if ((!st.fade && !ended) || (!ended && remaining > st.fade) || spare.readyState < 3) return;
+  if (
+    (!st.fade && !ended) ||
+    (!ended && remaining > st.fade) ||
+    spare.readyState < 3
+  )
+    return;
   const old = audio,
     newSong = spare,
     token = playToken;
@@ -1098,7 +1226,7 @@ function transitionTick(ended = false) {
     })
     .catch(() => {
       mixing = false;
-      if (ended && token === playToken) skip(1,true);
+      if (ended && token === playToken) skip(1, true);
     });
 }
 let syncLyrics = true,
@@ -1106,7 +1234,10 @@ let syncLyrics = true,
 async function lyrics(id) {
   const t = D[id],
     gen = ++lyricGeneration;
-  if (t.local) { sheet.close(); return; }
+  if (t.local) {
+    sheet.close();
+    return;
+  }
   show(
     "Lyrics",
     '<div class="row lyricSong">' +
@@ -1183,32 +1314,36 @@ async function lyrics(id) {
         },
         { passive: true },
       );
-    lyricTimer = setInterval(() => {
-      if (!el.isConnected || !sheet.open || gen !== lyricGeneration) {
-        clearInterval(lyricTimer);
-        return;
-      }
-      if (cur()?.id !== id) return;
-      let i = lines.findLastIndex((x) => x[0] <= audio.currentTime);
-      lyricPulse(el.children[i],audio.currentTime);
-      if (i !== prev || (syncLyrics && sheet.classList.contains("manual"))) {
-        el.children[prev]?.classList.remove("sing");
-        el.children[i]?.classList.add("sing");
-        if (syncLyrics) {
-          sheet.classList.remove("manual");
-          const current = el.children[i];
-          if (current) {
-            const center =
-              current.offsetTop + (current.offsetHeight - el.clientHeight) / 2;
-            el.scrollTo({
-              top: Math.max(0, center),
-              behavior: motionOK() ? "smooth" : "instant",
-            });
-          }
+    lyricTimer = setInterval(
+      () => {
+        if (!el.isConnected || !sheet.open || gen !== lyricGeneration) {
+          clearInterval(lyricTimer);
+          return;
         }
-        prev = i;
-      }
-    }, lines.some(line => line[2].length) ? 65 : 200);
+        if (cur()?.id !== id) return;
+        let i = lines.findLastIndex((x) => x[0] <= audio.currentTime);
+        lyricPulse(el.children[i], audio.currentTime);
+        if (i !== prev || (syncLyrics && sheet.classList.contains("manual"))) {
+          el.children[prev]?.classList.remove("sing");
+          el.children[i]?.classList.add("sing");
+          if (syncLyrics) {
+            sheet.classList.remove("manual");
+            const current = el.children[i];
+            if (current) {
+              const center =
+                current.offsetTop +
+                (current.offsetHeight - el.clientHeight) / 2;
+              el.scrollTo({
+                top: Math.max(0, center),
+                behavior: motionOK() ? "smooth" : "instant",
+              });
+            }
+          }
+          prev = i;
+        }
+      },
+      lines.some((line) => line[2].length) ? 65 : 200,
+    );
   } catch {
     if (el.isConnected)
       el.innerHTML =
@@ -1328,14 +1463,22 @@ function extraAction(s) {
       if (a === "autoplay") suggestedFor = "";
       if (a === "continuous") activateEffects();
       if (a === "volumeButton") paint();
-      if (a === "snooze" && st.snooze && (st.sleepEnd || st.sleep) && audio!==standardAudio) initSound();
+      if (
+        a === "snooze" &&
+        st.snooze &&
+        (st.sleepEnd || st.sleep) &&
+        audio !== standardAudio
+      )
+        initSound();
       if (lastTap?.matches(".settingSwitch")) {
         lastTap.setAttribute("aria-checked", String(!!st[a]));
         if (a === "snooze")
           lastTap.querySelector("small").textContent = st[a] ? "30 sec" : "Off";
       } else if ($("#sort")) queue();
       break;
-    case "notifications": notificationPanel(); break;
+    case "notifications":
+      notificationPanel();
+      break;
     case "effects":
       effects();
       break;
@@ -1351,20 +1494,25 @@ function extraAction(s) {
       effects();
       break;
     case "quality":
-      st.quality=+a;
+      st.quality = +a;
       save();
       for (const el of sheet.querySelectorAll(".quality button")) {
-        el.classList.toggle("picked",el.dataset.do===s);
-        el.setAttribute("aria-pressed",String(el.dataset.do===s));
+        el.classList.toggle("picked", el.dataset.do === s);
+        el.setAttribute("aria-pressed", String(el.dataset.do === s));
       }
       break;
-    case "editTimer": sleepPanel(true); break;
+    case "editTimer":
+      sleepPanel(true);
+      break;
     case "adjust":
-      sleepChoice=Math.max(1,Math.min(120,(sleepChoice==="end"?30:sleepChoice)+Number(a)));
+      sleepChoice = Math.max(
+        1,
+        Math.min(120, (sleepChoice === "end" ? 30 : sleepChoice) + Number(a)),
+      );
       timerCopy();
       break;
     case "mins":
-      sleepChoice=a==="end" ? a : Number(a);
+      sleepChoice = a === "end" ? a : Number(a);
       timerCopy();
       rise($("#count"), 4, 0, 210);
       break;

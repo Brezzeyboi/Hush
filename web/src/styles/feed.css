@@ -139,7 +139,9 @@
   padding: 0 6px;
 }
 .markers i {
-  transition: width 250ms ease, background 200ms ease;
+  transition:
+    width 250ms ease,
+    background 200ms ease;
   width: 5px;
   height: 5px;
   background: #ffffff63;
@@ -414,35 +416,101 @@ body.finding #player:not(.open) .full {
 }
 
 /* Keep the artwork immersive and put the first listening choices within reach. */
-#page .banner.feature {height:clamp(244px,35dvh,388px)}
-#page #homeSections > .section {margin:20px 0 10px;gap:12px}
-#page #homeSections > .section:first-child {margin-top:8px}
-#homeSections .section h2 {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#homeSections .moreFeed {flex-shrink:0}
-#homeSections .shelf[data-row=recent], #homeSections .pickGrid {
-  display:grid;grid-auto-flow:column;grid-auto-columns:calc(50% - 4px);gap:8px;
-  grid-template-rows:repeat(2,auto);scroll-snap-type:x mandatory;
+#page .banner.feature {
+  height: clamp(244px, 35dvh, 388px);
 }
-#homeSections [data-row=recent]:not(:has(> .card:nth-child(3))) {grid-template-rows:auto}
-#homeSections [data-row=recent]:has(> :only-child) {grid-auto-columns:100%}
-#page #homeSections [data-row=recent] .card {
-  display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:1fr 1fr;
-  gap:0 9px;align-items:end;width:100%;background:#141416;border-radius:13px;
-  padding:4px 7px 4px 4px;font-size:14px;
+#page #homeSections > .section {
+  margin: 20px 0 10px;
+  gap: 12px;
 }
-#page #homeSections [data-row=recent] small {align-self:start;margin-top:1px;font-size:12px}
-#page #homeSections [data-row=recent] .art {width:48px;grid-row:1 / 3;margin:0;border-radius:10px}
-#homeSections .pickGrid {grid-template-rows:repeat(3,auto);grid-auto-columns:98%;gap:3px 15px}
-#homeSections .pickGrid:not(:has(> :nth-child(4))) {grid-auto-columns:100%}
-#homeSections .pickGrid .track {margin:0;min-width:0;min-height:55px;scroll-snap-align:start}
-#homeSections .pickGrid .art {width:48px;border-radius:11px}
-#homeSections .pickGrid .left {min-width:0;gap:12px}
-#homeSections .pickGrid .more {flex:none}
-@media(min-width:600px){
-  #homeSections .shelf[data-row=recent] {grid-auto-columns:calc(33.333% - 6px)}
-  #homeSections .pickGrid {grid-auto-columns:calc(50% - 7px)}
+#page #homeSections > .section:first-child {
+  margin-top: 8px;
 }
-@media(min-width:1240px){
-  #homeSections .pickGrid {grid-auto-columns:calc(33.333% - 10px)}
-  #homeSections .shelf[data-row=recent] {grid-auto-columns:calc(25% - 6px)}
+#homeSections .section h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#homeSections .moreFeed {
+  flex-shrink: 0;
+}
+#homeSections .shelf[data-row="recent"],
+#homeSections .pickGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(50% - 4px);
+  gap: 8px;
+  grid-template-rows: repeat(2, auto);
+  scroll-snap-type: x mandatory;
+}
+#homeSections [data-row="recent"]:not(:has(> .card:nth-child(3))) {
+  grid-template-rows: auto;
+}
+#homeSections [data-row="recent"]:has(> :only-child) {
+  grid-auto-columns: 100%;
+}
+#page #homeSections [data-row="recent"] .card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 0 9px;
+  align-items: end;
+  width: 100%;
+  background: #141416;
+  border-radius: 13px;
+  padding: 4px 7px 4px 4px;
+  font-size: 14px;
+}
+#page #homeSections [data-row="recent"] small {
+  align-self: start;
+  margin-top: 1px;
+  font-size: 12px;
+}
+#page #homeSections [data-row="recent"] .art {
+  width: 48px;
+  grid-row: 1 / 3;
+  margin: 0;
+  border-radius: 10px;
+}
+#homeSections .pickGrid {
+  grid-template-rows: repeat(3, auto);
+  grid-auto-columns: 98%;
+  gap: 3px 15px;
+}
+#homeSections .pickGrid:not(:has(> :nth-child(4))) {
+  grid-auto-columns: 100%;
+}
+#homeSections .pickGrid .track {
+  margin: 0;
+  min-width: 0;
+  min-height: 55px;
+  scroll-snap-align: start;
+}
+#homeSections .pickGrid .art {
+  width: 48px;
+  border-radius: 11px;
+}
+#homeSections .pickGrid .left {
+  min-width: 0;
+  gap: 12px;
+}
+#homeSections .pickGrid .more {
+  flex: none;
+}
+@media (min-width: 600px) {
+  #homeSections .shelf[data-row="recent"] {
+    grid-auto-columns: calc(33.333% - 6px);
+  }
+  #homeSections .pickGrid {
+    grid-auto-columns: calc(50% - 7px);
+  }
+}
+@media (min-width: 1240px) {
+  #homeSections .pickGrid {
+    grid-auto-columns: calc(33.333% - 10px);
+  }
+  #homeSections .shelf[data-row="recent"] {
+    grid-auto-columns: calc(25% - 6px);
+  }
 }

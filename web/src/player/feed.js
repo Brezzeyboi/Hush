@@ -49,7 +49,11 @@ const savedContext = () =>
   st.saved.length ||
   Object.values(st.lists).some((p) => p.ids.length);
 function recommendable(id) {
-  return D[id]?.streams?.length && !st.excluded?.includes(id) && (st.signals?.[id] || 0) > -3;
+  return (
+    D[id]?.streams?.length &&
+    !st.excluded?.includes(id) &&
+    (st.signals?.[id] || 0) > -3
+  );
 }
 function taste() {
   const scores = new Map(),
@@ -60,7 +64,7 @@ function taste() {
   }
   function vote(i, n) {
     const t = D[i];
-    if (!t || st.excluded?.includes(i) || (st.signals?.[i] || 0)<0) return;
+    if (!t || st.excluded?.includes(i) || (st.signals?.[i] || 0) < 0) return;
     for (const a of t.artists) add(a.id, n / Math.sqrt(t.artists.length));
     if (t.language) langs.set(t.language, (langs.get(t.language) || 0) + n);
   }
@@ -70,7 +74,12 @@ function taste() {
     .forEach((i, j) =>
       vote(
         i,
-        Math.max(0, 10 / (1 + j * 0.46) + Math.min(5, Math.log2(1 + (st.plays[i] || 0))) + (st.signals?.[i] || 0) * 1.5),
+        Math.max(
+          0,
+          10 / (1 + j * 0.46) +
+            Math.min(5, Math.log2(1 + (st.plays[i] || 0))) +
+            (st.signals?.[i] || 0) * 1.5,
+        ),
       ),
     );
   st.liked.slice(0, 50).forEach((i, j) => vote(i, 9 / (1 + j * 0.12)));
@@ -87,7 +96,9 @@ function taste() {
     );
   const top = (m) => Array.from(m.keys()).sort((a, b) => m.get(b) - m.get(a));
   const order = top(scores);
-  const preferred = st.languages?.length ? st.languages : [st.language || top(langs)[0] || "hindi"];
+  const preferred = st.languages?.length
+    ? st.languages
+    : [st.language || top(langs)[0] || "hindi"];
   const priority = st.artists
     .filter((a) => scores.has(a.id))
     .slice(0, 2)
@@ -95,104 +106,180 @@ function taste() {
   return {
     scores,
     artists: uniq([...priority, ...order]),
-    language: preferred[0], languages: preferred,
+    language: preferred[0],
+    languages: preferred,
   };
 }
 // Learn from completed listens, likes and actual repeats. Compare several recent
 // favourites so a single accidental tap cannot redirect the entire queue.
 function listeningSeeds(nowPlaying) {
   const liked = new Set(st.liked);
-  const choices = uniq([...st.recent.slice(0,32), ...st.liked.slice(0,24)])
-    .filter(i=>recommendable(i) && (st.signals?.[i] || 0)>=0)
-    .map((id,index)=>{
-      const signal=st.signals?.[id]||0;
-      const age=Math.max(0,Date.now()-(st.heardAt?.[id]||Date.now()))/86400000;
-      const repeats=Math.min(3,Math.max(0,(st.plays[id]||0)-1));
-      const weight=(signal*1.4+repeats+(liked.has(id)?5:0))/(1+index*.14+age/21);
-      return {id,weight};
-    }).filter(x=>x.weight>0).sort((a,b)=>b.weight-a.weight);
-  if(nowPlaying && recommendable(nowPlaying.id)) choices.unshift({id:nowPlaying.id,weight:18});
-  const seen=new Set();
-  return choices.filter(x=>!seen.has(x.id) && seen.add(x.id)).slice(0,8);
+  const choices = uniq([...st.recent.slice(0, 32), ...st.liked.slice(0, 24)])
+    .filter((i) => recommendable(i) && (st.signals?.[i] || 0) >= 0)
+    .map((id, index) => {
+      const signal = st.signals?.[id] || 0;
+      const age =
+        Math.max(0, Date.now() - (st.heardAt?.[id] || Date.now())) / 86400000;
+      const repeats = Math.min(3, Math.max(0, (st.plays[id] || 0) - 1));
+      const weight =
+        (signal * 1.4 + repeats + (liked.has(id) ? 5 : 0)) /
+        (1 + index * 0.14 + age / 21);
+      return { id, weight };
+    })
+    .filter((x) => x.weight > 0)
+    .sort((a, b) => b.weight - a.weight);
+  if (nowPlaying && recommendable(nowPlaying.id))
+    choices.unshift({ id: nowPlaying.id, weight: 18 });
+  const seen = new Set();
+  return choices.filter((x) => !seen.has(x.id) && seen.add(x.id)).slice(0, 8);
 }
 function soundType(name) {
-  return /\b(lo[ -]?fi|remix|acoustic|unplugged|instrumental|slowed|cover|live|reprise)\b/i
-    .exec(name||"")?.[1].toLowerCase().replace(/[ -]/g,"") || "";
+  return (
+    /\b(lo[ -]?fi|remix|acoustic|unplugged|instrumental|slowed|cover|live|reprise)\b/i
+      .exec(name || "")?.[1]
+      .toLowerCase()
+      .replace(/[ -]/g, "") || ""
+  );
 }
-function closeness(song,ref) {
-  const performers=song.artists.filter(a=>a.id && ref.artists.some(b=>a.id===b.id)).length;
-  const era=Number(song.year) && Number(ref.year) ? Math.max(0,1-Math.abs(song.year-ref.year)/8) : 0;
-  const length=song.duration && ref.duration ? Math.max(0,1-Math.abs(song.duration-ref.duration)/85) : 0;
-  const version=soundType(song.name), reference=soundType(ref.name);
-  return (performers?4+Math.min(2,performers-1):0) +
-    (song.album?.id && song.album.id===ref.album?.id ? 3:0) +
-    (song.language && song.language===ref.language ? 1.6:0) + era*1.5 + length*.65 +
-    (version && version===reference?3:version && !reference?-2:0);
+function closeness(song, ref) {
+  const performers = song.artists.filter(
+    (a) => a.id && ref.artists.some((b) => a.id === b.id),
+  ).length;
+  const era =
+    Number(song.year) && Number(ref.year)
+      ? Math.max(0, 1 - Math.abs(song.year - ref.year) / 8)
+      : 0;
+  const length =
+    song.duration && ref.duration
+      ? Math.max(0, 1 - Math.abs(song.duration - ref.duration) / 85)
+      : 0;
+  const version = soundType(song.name),
+    reference = soundType(ref.name);
+  return (
+    (performers ? 4 + Math.min(2, performers - 1) : 0) +
+    (song.album?.id && song.album.id === ref.album?.id ? 3 : 0) +
+    (song.language && song.language === ref.language ? 1.6 : 0) +
+    era * 1.5 +
+    length * 0.65 +
+    (version && version === reference ? 3 : version && !reference ? -2 : 0)
+  );
 }
-function rankTracks(ids, profile, seed, nowPlaying=null) {
-  const recent = new Set(st.recent.slice(0, 20)), liked = new Set(st.liked);
+function rankTracks(ids, profile, seed, nowPlaying = null) {
+  const recent = new Set(st.recent.slice(0, 20)),
+    liked = new Set(st.liked);
   const excluded = new Set(st.excluded || []);
   const languages = profile.languages || [profile.language];
   const level = st.discovery ?? 1;
   const period = st.habits?.[dayPart()] || {};
-  const primary = new Map(), album = new Map(), count = new Map();
+  const primary = new Map(),
+    album = new Map(),
+    count = new Map();
   // Follow a listen to other tracks on that record. A short skip never seeds a radio.
-  const records = new Set([...st.albums.map(a=>a.id), ...[...liked,...recent]
-    .filter(id=>!excluded.has(id) && (st.signals?.[id] || 0)>=0 && (st.signals?.[id]>0 || liked.has(id)))
-    .map(id=>D[id]?.album?.id)].filter(Boolean));
-  const anchors=listeningSeeds(nowPlaying);
+  const records = new Set(
+    [
+      ...st.albums.map((a) => a.id),
+      ...[...liked, ...recent]
+        .filter(
+          (id) =>
+            !excluded.has(id) &&
+            (st.signals?.[id] || 0) >= 0 &&
+            (st.signals?.[id] > 0 || liked.has(id)),
+        )
+        .map((id) => D[id]?.album?.id),
+    ].filter(Boolean),
+  );
+  const anchors = listeningSeeds(nowPlaying);
   const pool = uniqueSongs(ids.filter(recommendable)).map((id, j) => {
-    const t = D[id], lang = t.language;
-    const affinity = Math.max(0, ...t.artists.map(a => profile.scores.get(a.id) || 0));
-    const atHour = Math.max(0,...t.artists.map(a => period[a.id] || 0));
+    const t = D[id],
+      lang = t.language;
+    const affinity = Math.max(
+      0,
+      ...t.artists.map((a) => profile.scores.get(a.id) || 0),
+    );
+    const atHour = Math.max(0, ...t.artists.map((a) => period[a.id] || 0));
     const fresh = !affinity && !st.plays[id] && !liked.has(id);
-    const familiar = t.artists.filter(a => profile.scores.has(a.id)).length;
-    const links = (records.has(t.album?.id) ? 4 : 0) + (familiar>1 ? 2 : 0);
-    const affinities=anchors.map(a=>a.id===id?0:closeness(t,D[a.id]) * Math.min(1,.45+a.weight/15));
-    const similarity=affinities.length ? Math.max(...affinities)*.72+
-      affinities.reduce((sum,x)=>sum+x,0)*.28/affinities.length : 0;
+    const familiar = t.artists.filter((a) => profile.scores.has(a.id)).length;
+    const links = (records.has(t.album?.id) ? 4 : 0) + (familiar > 1 ? 2 : 0);
+    const affinities = anchors.map((a) =>
+      a.id === id
+        ? 0
+        : closeness(t, D[a.id]) * Math.min(1, 0.45 + a.weight / 15),
+    );
+    const similarity = affinities.length
+      ? Math.max(...affinities) * 0.72 +
+        (affinities.reduce((sum, x) => sum + x, 0) * 0.28) / affinities.length
+      : 0;
     // A bounded tie-breaker using public catalogue counts, never private telemetry.
-    const audience=Math.min(1.5, Math.log10(1+(t.audience||0))*.17);
-    const score = similarity * (nowPlaying?1.55:[1.3,1,.52][level]) + audience + links * [1,.75,.25][level] + Math.log2(affinity + 1) * [4,3,1.6][level] +
-      Math.log2(1+atHour)*1.75 + (st.signals?.[id] || 0) * 2 +
-      (languages.includes(lang) ? 3 : -2) + (fresh ? [0,2,8][level] : 0) +
-      (seedNumber(id + seed) % 355) / 100 + 2 / (1+j*.06) -
-      (recent.has(id) ? 16 : 0) - Math.min(5,Math.log2(1+(st.plays[id]||0))) - (liked.has(id) ? 4 : 0);
-    return {id,score,lang,a:t.artists[0]?.id,b:t.album?.id};
+    const audience = Math.min(1.5, Math.log10(1 + (t.audience || 0)) * 0.17);
+    const score =
+      similarity * (nowPlaying ? 1.55 : [1.3, 1, 0.52][level]) +
+      audience +
+      links * [1, 0.75, 0.25][level] +
+      Math.log2(affinity + 1) * [4, 3, 1.6][level] +
+      Math.log2(1 + atHour) * 1.75 +
+      (st.signals?.[id] || 0) * 2 +
+      (languages.includes(lang) ? 3 : -2) +
+      (fresh ? [0, 2, 8][level] : 0) +
+      (seedNumber(id + seed) % 355) / 100 +
+      2 / (1 + j * 0.06) -
+      (recent.has(id) ? 16 : 0) -
+      Math.min(5, Math.log2(1 + (st.plays[id] || 0))) -
+      (liked.has(id) ? 4 : 0);
+    return { id, score, lang, a: t.artists[0]?.id, b: t.album?.id };
   });
   const ranked = [];
   // Give each requested language a turn while there are good candidates.
   // Skip penalties can still outweigh the bonus for an underplayed language.
   while (pool.length && ranked.length < 32) {
-    const available = languages.filter(l => pool.some(t => t.lang===l && (st.signals?.[t.id] || 0)>-3));
-    const low = Math.min(...available.map(l => count.get(l)||0));
-    const last = D[ranked[ranked.length-1]];
-    let winner = 0, high = -Infinity;
-    pool.forEach((t,i) => {
-      const turn = available.length>1 && available.includes(t.lang) && (count.get(t.lang)||0)===low;
-      const score = t.score + (turn ? 20 : 0) -
-        (t.a && last?.artists.some(a=>a.id===t.a) ? 11 : 0) -
-        (t.b && last?.album?.id===t.b ? 12 : 0) -
-        (primary.get(t.a)||0)*(3+level) - (album.get(t.b)||0)*6;
-      if (score > high) {high=score; winner=i;}
+    const available = languages.filter((l) =>
+      pool.some((t) => t.lang === l && (st.signals?.[t.id] || 0) > -3),
+    );
+    const low = Math.min(...available.map((l) => count.get(l) || 0));
+    const last = D[ranked[ranked.length - 1]];
+    let winner = 0,
+      high = -Infinity;
+    pool.forEach((t, i) => {
+      const turn =
+        available.length > 1 &&
+        available.includes(t.lang) &&
+        (count.get(t.lang) || 0) === low;
+      const score =
+        t.score +
+        (turn ? 20 : 0) -
+        (t.a && last?.artists.some((a) => a.id === t.a) ? 11 : 0) -
+        (t.b && last?.album?.id === t.b ? 12 : 0) -
+        (primary.get(t.a) || 0) * (3 + level) -
+        (album.get(t.b) || 0) * 6;
+      if (score > high) {
+        high = score;
+        winner = i;
+      }
     });
-    const [t]=pool.splice(winner,1);
+    const [t] = pool.splice(winner, 1);
     ranked.push(t.id);
-    if(t.a) primary.set(t.a,(primary.get(t.a)||0)+1);
-    if(t.b) album.set(t.b,(album.get(t.b)||0)+1);
-    count.set(t.lang,(count.get(t.lang)||0)+1);
+    if (t.a) primary.set(t.a, (primary.get(t.a) || 0) + 1);
+    if (t.b) album.set(t.b, (album.get(t.b) || 0) + 1);
+    count.set(t.lang, (count.get(t.lang) || 0) + 1);
   }
   return ranked;
 }
-function combineLists(parts,key,langs) {
-  const lists=langs.map(l=>parts[l]).filter(Boolean);
-  if(lists.length<2) return lists[0];
-  const ids=[];
-  for(let i=0; i<Math.max(...lists.map(list=>list.ids.length)); i++)
-    for(const list of lists) if(list.ids[i]) ids.push(list.ids[i]);
-  return {id:"blend-"+key+"-"+langs.join("-"), generated:true, remote:true,
-    name:(key==="chart"?"Trending":"New music")+" · "+langs.map(l=>l[0].toUpperCase()+l.slice(1)).join(" + "),
-    art:D[ids[0]]?.image || lists[0].art, ids:uniq(ids)};
+function combineLists(parts, key, langs) {
+  const lists = langs.map((l) => parts[l]).filter(Boolean);
+  if (lists.length < 2) return lists[0];
+  const ids = [];
+  for (let i = 0; i < Math.max(...lists.map((list) => list.ids.length)); i++)
+    for (const list of lists) if (list.ids[i]) ids.push(list.ids[i]);
+  return {
+    id: "blend-" + key + "-" + langs.join("-"),
+    generated: true,
+    remote: true,
+    name:
+      (key === "chart" ? "Trending" : "New music") +
+      " · " +
+      langs.map((l) => l[0].toUpperCase() + l.slice(1)).join(" + "),
+    art: D[ids[0]]?.image || lists[0].art,
+    ids: uniq(ids),
+  };
 }
 function captureContext() {
   const t = cur(),
@@ -295,7 +382,15 @@ function cacheFeed() {
   try {
     localStorage.setItem(
       "hush-discovery-1",
-      JSON.stringify({ songs, chart, fresh, artists, last, lang, turn:feed.turn }),
+      JSON.stringify({
+        songs,
+        chart,
+        fresh,
+        artists,
+        last,
+        lang,
+        turn: feed.turn,
+      }),
     );
   } catch {
     try {
@@ -314,22 +409,32 @@ function restoreFeed() {
       fresh: c.fresh,
       artists: c.artists,
       last: c.last,
-      turn: Number(c.turn)||0,
+      turn: Number(c.turn) || 0,
     });
   } catch {}
 }
-async function catalogueList(query, pattern, language="", deadline=Infinity) {
-  const remaining=()=>Math.max(1,Math.min(8000,deadline-Date.now()));
+async function catalogueList(
+  query,
+  pattern,
+  language = "",
+  deadline = Infinity,
+) {
+  const remaining = () => Math.max(1, Math.min(8000, deadline - Date.now()));
   const data = await api(
-    "search/playlists?query=" + encodeURIComponent(query) + "&page=1&limit=10",remaining(),
+    "search/playlists?query=" + encodeURIComponent(query) + "&page=1&limit=10",
+    remaining(),
   );
   const res = data.results.filter((x) => idok(x.id) && x.image?.length);
-  const matches = res.filter(x => x.name.toLowerCase().includes(language));
-  const candidate = matches.find(x=>pattern.test(x.name)) || matches[0] ||
-    res.find(x=>pattern.test(x.name)) || res[0];
+  const matches = res.filter((x) => x.name.toLowerCase().includes(language));
+  const candidate =
+    matches.find((x) => pattern.test(x.name)) ||
+    matches[0] ||
+    res.find((x) => pattern.test(x.name)) ||
+    res[0];
   if (!candidate) throw Error("No matches");
   const d = await api(
-    "playlists?id=" + candidate.id + "&limit=100&page=1",remaining(),
+    "playlists?id=" + candidate.id + "&limit=100&page=1",
+    remaining(),
   );
   const ids = uniq(tracks(d.songs));
   if (!ids.length) throw Error("No streams");
@@ -343,7 +448,7 @@ async function catalogueList(query, pattern, language="", deadline=Infinity) {
     remote: true,
   };
   // Standalone lists can paginate immediately. Language drafts wait for the full feed.
-  if(!language) M[p.id]=p;
+  if (!language) M[p.id] = p;
   return p;
 }
 const artistCache = new Map();
@@ -352,11 +457,12 @@ async function artistPool(id, force = false) {
   if (!force && artistCache.has(key)) return artistCache.get(key);
   const task = (async () => {
     const [songs, albums] = await Promise.allSettled([
-      api("artists/" + id + "/songs?page=0&limit=20",8000),
+      api("artists/" + id + "/songs?page=0&limit=20", 8000),
       api(
         "artists/" +
           id +
-          "/albums?page=0&limit=10&sortBy=latest&sortOrder=desc",8000,
+          "/albums?page=0&limit=10&sortBy=latest&sortOrder=desc",
+        8000,
       ),
     ]);
     const ids = uniqueSongs(tracks(songs.value?.songs || [])).filter((i) =>
@@ -384,7 +490,10 @@ function updateTaste() {
   if (!feed.ready) return;
   clearTimeout(personaliseTimer);
   personaliseTimer = setTimeout(() => {
-    if (feed.loading) { feed.tastePending=true;return; }
+    if (feed.loading) {
+      feed.tastePending = true;
+      return;
+    }
     const p = taste();
     buildFeed();
     repaintFeed();
@@ -394,9 +503,9 @@ function updateTaste() {
     }
     if (seedKey !== p.artists.slice(0, 3).join(",")) {
       // Preload for the next interaction. Avoid moving the rows under a finger.
-      fetchArtists(p).then(next=>{
-        if(!next || feed.loading) return;
-        feed.artists=next;
+      fetchArtists(p).then((next) => {
+        if (!next || feed.loading) return;
+        feed.artists = next;
         cacheFeed();
       });
     }
@@ -420,78 +529,109 @@ async function fetchArtists(profile, force = false) {
 }
 // Search sometimes returns a much more popular playlist in another language.
 // Verify each song, then fall back to direct catalogue results for that language.
-async function languageList(language,key,query,pattern) {
-  const deadline=Date.now()+10500;
-  for (const q of [query,language+(key==="chart"?" hits":" new songs")]) {
+async function languageList(language, key, query, pattern) {
+  const deadline = Date.now() + 10500;
+  for (const q of [
+    query,
+    language + (key === "chart" ? " hits" : " new songs"),
+  ]) {
     try {
-      if(Date.now()>=deadline)break;
-      const list=await catalogueList(q,pattern,language,deadline);
-      const ids=list.ids.filter(id=>D[id].language===language);
-      if(!ids.length) continue;
-      if(ids.length===list.ids.length) return list;
-      return {...list,id:"filtered-"+language+"-"+list.id,art:D[ids[0]].image,ids,nextPage:0,generated:true};
+      if (Date.now() >= deadline) break;
+      const list = await catalogueList(q, pattern, language, deadline);
+      const ids = list.ids.filter((id) => D[id].language === language);
+      if (!ids.length) continue;
+      if (ids.length === list.ids.length) return list;
+      return {
+        ...list,
+        id: "filtered-" + language + "-" + list.id,
+        art: D[ids[0]].image,
+        ids,
+        nextPage: 0,
+        generated: true,
+      };
     } catch {}
   }
-  const q = (key==="chart"?"popular ":"new ")+language+" songs";
-  if(Date.now()>=deadline) throw Error("Catalogue timeout");
-  const data=await api("search/songs?query="+encodeURIComponent(q)+"&page=1&limit=40",Math.max(1,deadline-Date.now()));
-  const ids=uniqueSongs(tracks(data.results)).filter(id=>D[id].language===language);
-  if(!ids.length) throw Error("No matching songs");
+  const q = (key === "chart" ? "popular " : "new ") + language + " songs";
+  if (Date.now() >= deadline) throw Error("Catalogue timeout");
+  const data = await api(
+    "search/songs?query=" + encodeURIComponent(q) + "&page=1&limit=40",
+    Math.max(1, deadline - Date.now()),
+  );
+  const ids = uniqueSongs(tracks(data.results)).filter(
+    (id) => D[id].language === language,
+  );
+  if (!ids.length) throw Error("No matching songs");
   indexTracks();
-  return {id:"discovery-"+language+"-"+key, ids, remote:true,generated:true,
-    art:D[ids[0]].image,name:language[0].toUpperCase()+language.slice(1)+(key==="chart"?" hits":" releases")};
+  return {
+    id: "discovery-" + language + "-" + key,
+    ids,
+    remote: true,
+    generated: true,
+    art: D[ids[0]].image,
+    name:
+      language[0].toUpperCase() +
+      language.slice(1) +
+      (key === "chart" ? " hits" : " releases"),
+  };
 }
 async function refreshFeed(manual = false) {
   if (feed.loading) return;
   const profile = taste(),
     lang = profile.languages.join(",");
-  const same = feed.lang===lang;
-  if (!manual && same && feed.chart && !feed.error && Date.now()-feed.last<30*60000) {
-    seedKey=profile.artists.slice(0,3).join(",");
+  const same = feed.lang === lang;
+  if (
+    !manual &&
+    same &&
+    feed.chart &&
+    !feed.error &&
+    Date.now() - feed.last < 30 * 60000
+  ) {
+    seedKey = profile.artists.slice(0, 3).join(",");
     return;
   }
   feed.loading = true;
-  feed.attempt=Date.now();
+  feed.attempt = Date.now();
   feed.period = dayKey();
-  const spinner=globalThis.document?.querySelector?.('[data-do="refreshHome"]');
+  const spinner = globalThis.document?.querySelector?.(
+    '[data-do="refreshHome"]',
+  );
   spinner?.classList.add("spinning");
-  const artists=fetchArtists(profile,manual);
+  const artists = fetchArtists(profile, manual);
   let results = 0;
   const pending = profile.languages.slice();
-  const parts = {chart:{}, fresh:{}};
-  for(const key of ["chart","fresh"]) {
-    const cached=same && feed[key];
-    if(!cached) continue;
-    for(const l of profile.languages) {
-      const ids=cached.ids.filter(id=>D[id]?.language===l);
-      if(ids.length) parts[key][l]={...cached,ids};
+  const parts = { chart: {}, fresh: {} };
+  for (const key of ["chart", "fresh"]) {
+    const cached = same && feed[key];
+    if (!cached) continue;
+    for (const l of profile.languages) {
+      const ids = cached.ids.filter((id) => D[id]?.language === l);
+      if (ids.length) parts[key][l] = { ...cached, ids };
     }
   }
-  async function receive(language,key,query,pattern) {
+  async function receive(language, key, query, pattern) {
     try {
-      const value = await languageList(language,key,query,pattern);
-      if(feed.pendingLanguage) return;
-      const other=key==="chart"?"fresh":"chart";
-      if(parts[other][language]?.id===value.id) {
-        if(key==="fresh") return;
+      const value = await languageList(language, key, query, pattern);
+      if (feed.pendingLanguage) return;
+      const other = key === "chart" ? "fresh" : "chart";
+      if (parts[other][language]?.id === value.id) {
+        if (key === "fresh") return;
         delete parts.fresh[language];
-
       }
-      parts[key][language]=value;
+      parts[key][language] = value;
       results++;
     } catch {}
   }
   async function worker() {
-    while(pending.length && !feed.pendingLanguage) {
-      const l=pending.shift();
+    while (pending.length && !feed.pendingLanguage) {
+      const l = pending.shift();
       await Promise.allSettled([
-        receive(l,"chart","top 50 "+l,/top 50|superhits/i),
-        receive(l,"fresh","latest "+l,/new hits|taaza|latest|fresh/i)
+        receive(l, "chart", "top 50 " + l, /top 50|superhits/i),
+        receive(l, "fresh", "latest " + l, /new hits|taaza|latest|fresh/i),
       ]);
     }
   }
-  const [artistResults]=await Promise.all([artists,worker(),worker()]);
-  feed.loading=false;
+  const [artistResults] = await Promise.all([artists, worker(), worker()]);
+  feed.loading = false;
   spinner?.classList.remove("spinning");
   if (feed.pendingLanguage) {
     feed.pendingLanguage = false;
@@ -499,30 +639,35 @@ async function refreshFeed(manual = false) {
   }
   // A single commit for both language lists and artist data, regardless of
   // completion order. Keep cached lists for a failed request in the same language.
-  if(manual) feed.turn++;
-  if(manual || !same) feed.slide=0;
-  feed.lang=lang;
-  feed.artists=artistResults || feed.artists;
-  feed.chart=combineLists(parts.chart,"chart",profile.languages);
-  feed.fresh=combineLists(parts.fresh,"fresh",profile.languages);
-  if(feed.chart && feed.fresh?.id===feed.chart.id) feed.fresh=null;
-  feed.error=!results;
-  if(results) feed.last=Date.now();
-  else if(!same) feed.last=0;
+  if (manual) feed.turn++;
+  if (manual || !same) feed.slide = 0;
+  feed.lang = lang;
+  feed.artists = artistResults || feed.artists;
+  feed.chart = combineLists(parts.chart, "chart", profile.languages);
+  feed.fresh = combineLists(parts.fresh, "fresh", profile.languages);
+  if (feed.chart && feed.fresh?.id === feed.chart.id) feed.fresh = null;
+  feed.error = !results;
+  if (results) feed.last = Date.now();
+  else if (!same) feed.last = 0;
   seedPlayer();
   buildFeed();
   cacheFeed();
   repaintFeed();
-  if(feed.tastePending){
-    feed.tastePending=false;
-    const current=taste();
-    if(seedKey!==current.artists.slice(0,3).join(",")) fetchArtists(current).then(next=>{
-      if(next && !feed.loading){ feed.artists=next;cacheFeed(); }
-    });
+  if (feed.tastePending) {
+    feed.tastePending = false;
+    const current = taste();
+    if (seedKey !== current.artists.slice(0, 3).join(","))
+      fetchArtists(current).then((next) => {
+        if (next && !feed.loading) {
+          feed.artists = next;
+          cacheFeed();
+        }
+      });
   }
   if (manual)
     toast(
-      profile.languages.every(l=>parts.chart[l] || parts.fresh[l]) && results
+      profile.languages.every((l) => parts.chart[l] || parts.fresh[l]) &&
+        results
         ? "Home refreshed"
         : results
           ? "Some music couldn’t refresh"
@@ -572,13 +717,22 @@ function buildFeed() {
     ...p.artists.flatMap((a) => feed.artists[a]?.ids || []),
   ]);
   const local = uniq([
-    ...st.recent, ...st.liked, ...Object.values(st.lists).flatMap(list=>list.ids),
+    ...st.recent,
+    ...st.liked,
+    ...Object.values(st.lists).flatMap((list) => list.ids),
     ...st.artists.flatMap((a) => byArtist(a.id).map((t) => t.id)),
   ]);
   // Use the bundled catalogue only until a real feed is available.
-  const starter = !live.length && typeof initial!=="undefined" && initial
-    ? [...initial].filter(id=>!D[id]?.local) : [];
-  const source = live.length ? uniq([...live, ...local.filter(id=>!st.recent.slice(0,20).includes(id))]) : uniq([...local,...starter]);
+  const starter =
+    !live.length && typeof initial !== "undefined" && initial
+      ? [...initial].filter((id) => !D[id]?.local)
+      : [];
+  const source = live.length
+    ? uniq([
+        ...live,
+        ...local.filter((id) => !st.recent.slice(0, 20).includes(id)),
+      ])
+    : uniq([...local, ...starter]);
   const ranked = rankTracks(source, p, signature);
   const picks = [];
   function make(name, ids, image, sub) {
@@ -642,8 +796,14 @@ function buildFeed() {
       if (picks.length >= 5) break;
     }
     const unheard = ranked
-      .filter((i) => !st.plays[i] && !st.recent.includes(i) && !st.liked.includes(i))
-      .sort((a,b)=>Number(p.scores.has(D[a].artists[0]?.id))-Number(p.scores.has(D[b].artists[0]?.id)))
+      .filter(
+        (i) => !st.plays[i] && !st.recent.includes(i) && !st.liked.includes(i),
+      )
+      .sort(
+        (a, b) =>
+          Number(p.scores.has(D[a].artists[0]?.id)) -
+          Number(p.scores.has(D[b].artists[0]?.id)),
+      )
       .slice(0, 16);
     if (unheard.length > 3)
       make(
@@ -682,12 +842,18 @@ function buildFeed() {
       play: "toggle",
     });
   }
-  if(!decks.length && ranked.length && !selected) {
-    const mix=picks.find(x=>x.name==="A mix for you");
-    if(mix) {
-      const id=mix.action.split(" ")[1];
-      decks.push({name:mix.name,sub:compactNames(D[ranked[0]]),info:"Picked today",
-        action:mix.action,id:ranked[0],play:"feature "+id+" 0"});
+  if (!decks.length && ranked.length && !selected) {
+    const mix = picks.find((x) => x.name === "A mix for you");
+    if (mix) {
+      const id = mix.action.split(" ")[1];
+      decks.push({
+        name: mix.name,
+        sub: compactNames(D[ranked[0]]),
+        info: "Picked today",
+        action: mix.action,
+        id: ranked[0],
+        play: "feature " + id + " 0",
+      });
     }
   }
   for (const [list, label] of [
@@ -718,78 +884,173 @@ function buildFeed() {
 
 // Each row owns its playback order, including when opened through See all.
 function buildShelves(profile, ranked, live, signature) {
-  const used = new Set([...feed.decks.map(d=>d.id), ...(feed.chart?.ids.slice(0,4)||[]), ...st.recent.slice(0,4)]);
-  const rows = feed.rows = {};
-  const covers = new Set([...used].map(id=>D[id]?.image).concat(feed.picks.map(pick=>pick.image)).filter(Boolean));
-  const anchor = st.recent.find(id=>recommendable(id) && (st.signals?.[id] || 0)>=0 &&
-    (st.signals?.[id]>0 || st.liked.includes(id)));
-  function row(key,name,ids,min=3) {
+  const used = new Set([
+    ...feed.decks.map((d) => d.id),
+    ...(feed.chart?.ids.slice(0, 4) || []),
+    ...st.recent.slice(0, 4),
+  ]);
+  const rows = (feed.rows = {});
+  const covers = new Set(
+    [...used]
+      .map((id) => D[id]?.image)
+      .concat(feed.picks.map((pick) => pick.image))
+      .filter(Boolean),
+  );
+  const anchor = st.recent.find(
+    (id) =>
+      recommendable(id) &&
+      (st.signals?.[id] || 0) >= 0 &&
+      (st.signals?.[id] > 0 || st.liked.includes(id)),
+  );
+  function row(key, name, ids, min = 3) {
     const songs = uniqueSongs(ids.filter(recommendable));
     if (songs.length < min) return;
     // Several recordings can share one album cover. Keep those in the queue,
     // but show distinct artwork first, preserving play-count order for repeats.
-    const first = [], later = [];
-    const visible = key==="quick" ? 9 : 6;
+    const first = [],
+      later = [];
+    const visible = key === "quick" ? 9 : 6;
     for (const id of songs) {
       const image = D[id].image;
-      if (key!=="repeat" && image && covers.has(image)) later.push(id);
+      if (key !== "repeat" && image && covers.has(image)) later.push(id);
       else {
         first.push(id);
-        if (image && first.length<=visible) covers.add(image);
+        if (image && first.length <= visible) covers.add(image);
       }
     }
-    const queue = first.concat(later).slice(0,18);
-    const id = "radio-"+seedNumber(key+signature+queue.join(":")).toString(36);
-    rows[key] = M[id] = {id,name,art:D[queue[0]].image,ids:queue,remote:true,generated:true};
-    queue.slice(0,visible).forEach(i=>used.add(i));
+    const queue = first.concat(later).slice(0, 18);
+    const id =
+      "radio-" + seedNumber(key + signature + queue.join(":")).toString(36);
+    rows[key] = M[id] = {
+      id,
+      name,
+      art: D[queue[0]].image,
+      ids: queue,
+      remote: true,
+      generated: true,
+    };
+    queue.slice(0, visible).forEach((i) => used.add(i));
   }
-  const repeat = Object.keys(st.plays).filter(id=>st.plays[id]>1 && (st.signals?.[id]||0)>=0 && D[id] && !D[id].local)
-    .sort((a,b)=>st.plays[b]-st.plays[a] || (st.signals?.[b]||0)-(st.signals?.[a]||0));
-  row("repeat","On repeat",repeat);
+  const repeat = Object.keys(st.plays)
+    .filter(
+      (id) =>
+        st.plays[id] > 1 &&
+        (st.signals?.[id] || 0) >= 0 &&
+        D[id] &&
+        !D[id].local,
+    )
+    .sort(
+      (a, b) =>
+        st.plays[b] - st.plays[a] ||
+        (st.signals?.[b] || 0) - (st.signals?.[a] || 0),
+    );
+  row("repeat", "On repeat", repeat);
   if (anchor) {
-    const t = D[anchor], artists = new Set(t.artists.map(a=>a.id).filter(Boolean));
-    const related = uniq([...ranked,...live]).filter(id=>D[id] && id!==anchor && !used.has(id) &&
-      (D[id]?.artists.some(a=>artists.has(a.id)) || (t.album?.id && D[id]?.album?.id===t.album.id)));
-    const title=shortName(t.name);
-    row("because","Because you played "+title,
-      related.filter(id=>shortName(D[id].name).toLowerCase()!==title.toLowerCase())
-        .sort((a,b)=>closeness(D[b],t)-closeness(D[a],t)));
+    const t = D[anchor],
+      artists = new Set(t.artists.map((a) => a.id).filter(Boolean));
+    const related = uniq([...ranked, ...live]).filter(
+      (id) =>
+        D[id] &&
+        id !== anchor &&
+        !used.has(id) &&
+        (D[id]?.artists.some((a) => artists.has(a.id)) ||
+          (t.album?.id && D[id]?.album?.id === t.album.id)),
+    );
+    const title = shortName(t.name);
+    row(
+      "because",
+      "Because you played " + title,
+      related
+        .filter(
+          (id) => shortName(D[id].name).toLowerCase() !== title.toLowerCase(),
+        )
+        .sort((a, b) => closeness(D[b], t) - closeness(D[a], t)),
+    );
   }
-  const quick = ranked.filter(id=>!used.has(id));
-  row("quick","Quick picks",quick.length>=3 ? quick : ranked.filter(id=>id!==feed.decks[0]?.id));
-  const emerging = uniq(ranked.flatMap(i=>D[i].artists.map(a=>a.id)))
-    .filter(id=>entities.artists[id]?.image && !profile.scores.has(id));
-  feed.suggested = emerging.slice(0,10).map(id=>({...entities.artists[id],round:true,action:"detail artists "+id}));
-  if(profile.languages.length>1) {
-    for(const lang of profile.languages.slice(0,4)){
-      const songs = uniq([...ranked,...live]).filter(id=>!used.has(id) && D[id]?.language===lang && !st.plays[id]);
-      row("lang-"+lang,lang[0].toUpperCase()+lang.slice(1)+" finds",songs,4);
+  const quick = ranked.filter((id) => !used.has(id));
+  row(
+    "quick",
+    "Quick picks",
+    quick.length >= 3 ? quick : ranked.filter((id) => id !== feed.decks[0]?.id),
+  );
+  const emerging = uniq(
+    ranked.flatMap((i) => D[i].artists.map((a) => a.id)),
+  ).filter((id) => entities.artists[id]?.image && !profile.scores.has(id));
+  feed.suggested = emerging
+    .slice(0, 10)
+    .map((id) => ({
+      ...entities.artists[id],
+      round: true,
+      action: "detail artists " + id,
+    }));
+  if (profile.languages.length > 1) {
+    for (const lang of profile.languages.slice(0, 4)) {
+      const songs = uniq([...ranked, ...live]).filter(
+        (id) => !used.has(id) && D[id]?.language === lang && !st.plays[id],
+      );
+      row(
+        "lang-" + lang,
+        lang[0].toUpperCase() + lang.slice(1) + " finds",
+        songs,
+        4,
+      );
     }
   }
 }
-function renderHome(){
-  const list=value=>value && ({id:value.id,name:value.name,
-    songs:value.ids.slice(0,9).filter(id=>D[id]).map(id=>songProps(D[id],true))});
-  const artists=st.artists.length?st.artists.map(item=>({...item,round:true,action:"detail artists "+item.id})):feed.suggested||[];
-  const old=page.querySelector(".feature");
-  ui.home(page,{
-    decks:feed.decks.map(item=>({...item,image:D[item.id]?.image,active:cur()?.id===item.id&&!audio.paused})),
-    loading:feed.loading, error:feed.error, history:feed.history, picks:feed.picks, personal:savedContext(),
-    artists,hasArtists:st.artists.length>0,releases:feed.releases, moods:moodTags, photo:st.photo, name:st.nickname,
-    rows:Object.fromEntries(Object.entries(feed.rows||{}).map(([id,data])=>[id,list(data)])),
-    chart:feed.chart?{...list(feed.chart),name:"Trending now"}:undefined
+function renderHome() {
+  const list = (value) =>
+    value && {
+      id: value.id,
+      name: value.name,
+      songs: value.ids
+        .slice(0, 9)
+        .filter((id) => D[id])
+        .map((id) => songProps(D[id], true)),
+    };
+  const artists = st.artists.length
+    ? st.artists.map((item) => ({
+        ...item,
+        round: true,
+        action: "detail artists " + item.id,
+      }))
+    : feed.suggested || [];
+  const old = page.querySelector(".feature");
+  ui.home(page, {
+    decks: feed.decks.map((item) => ({
+      ...item,
+      image: D[item.id]?.image,
+      active: cur()?.id === item.id && !audio.paused,
+    })),
+    loading: feed.loading,
+    error: feed.error,
+    history: feed.history,
+    picks: feed.picks,
+    personal: savedContext(),
+    artists,
+    hasArtists: st.artists.length > 0,
+    releases: feed.releases,
+    moods: moodTags,
+    photo: st.photo,
+    name: st.nickname,
+    rows: Object.fromEntries(
+      Object.entries(feed.rows || {}).map(([id, data]) => [id, list(data)]),
+    ),
+    chart: feed.chart
+      ? { ...list(feed.chart), name: "Trending now" }
+      : undefined,
   });
-  const feature=page.querySelector(".feature");
-  if(feature!==old)bindFeature(feature);
+  const feature = page.querySelector(".feature");
+  if (feature !== old) bindFeature(feature);
 }
-function repaintFeed(){
-  if(afterReturn(repaintFeed))return;
-  if(view==="search"&&!query.trim())return results();
-  if(view!=="home"||!$("#homeSections"))return;
-  const daily=page.querySelector("[data-row=daily]");
-  const y=daily?.getBoundingClientRect().top;
+function repaintFeed() {
+  if (afterReturn(repaintFeed)) return;
+  if (view === "search" && !query.trim()) return results();
+  if (view !== "home" || !$("#homeSections")) return;
+  const daily = page.querySelector("[data-row=daily]");
+  const y = daily?.getBoundingClientRect().top;
   renderHome();
-  if(y<0 && daily.isConnected)page.scrollTop+=daily.getBoundingClientRect().top-y;
+  if (y < 0 && daily.isConnected)
+    page.scrollTop += daily.getBoundingClientRect().top - y;
   window.refreshDesktop?.();
 }
 const moodTags = [
@@ -802,9 +1063,15 @@ const moodTags = [
 ];
 function feedAction(cmd) {
   const [a, b, c] = cmd.split(" ");
-  if(a==="rowStep") {
-    const row=Array.from(page.querySelectorAll(".shelf")).find(el=>el.dataset.row===b);
-    if(row)row.scrollBy({left:row.clientWidth*.85*Number(c),behavior:motionOK()?"smooth":"instant"});
+  if (a === "rowStep") {
+    const row = Array.from(page.querySelectorAll(".shelf")).find(
+      (el) => el.dataset.row === b,
+    );
+    if (row)
+      row.scrollBy({
+        left: row.clientWidth * 0.85 * Number(c),
+        behavior: motionOK() ? "smooth" : "instant",
+      });
     return true;
   }
   if (a === "moreTracks") {
@@ -873,7 +1140,8 @@ function startDiscovery() {
   window.addEventListener("online", () => refreshFeed());
   const check = () => {
     if (
-      !document.hidden && Date.now()-(feed.attempt||0)>300000 &&
+      !document.hidden &&
+      Date.now() - (feed.attempt || 0) > 300000 &&
       (dayKey() !== feed.period || Date.now() - feed.last > 30 * 60000)
     )
       refreshFeed();

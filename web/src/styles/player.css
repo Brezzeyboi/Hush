@@ -35,7 +35,8 @@ footer {
 /* Three thumb-size targets. A single moving highlight stays mounted while
    pages and their async track lists change underneath. */
 footer {
-  padding: 8px max(12px, env(safe-area-inset-right)) max(10px, var(--safe)) max(12px, env(safe-area-inset-left));
+  padding: 8px max(12px, env(safe-area-inset-right)) max(10px, var(--safe))
+    max(12px, env(safe-area-inset-left));
 }
 .dock {
   --position: 0;
@@ -61,7 +62,7 @@ footer {
   width: calc((100% - 8px) / 3);
   pointer-events: none;
   transform: translate3d(calc(var(--position) * 100% + var(--drag)), 0, 0);
-  transition: transform 375ms cubic-bezier(.2,.83,.22,1);
+  transition: transform 375ms cubic-bezier(0.2, 0.83, 0.22, 1);
 }
 .dock .selection::before {
   content: "";
@@ -80,10 +81,12 @@ footer {
   border-radius: 40px;
   color: #9a9a9f;
   touch-action: pan-y;
-  transition: color .22s, transform .24s cubic-bezier(.2,.78,.24,1);
+  transition:
+    color 0.22s,
+    transform 0.24s cubic-bezier(0.2, 0.78, 0.24, 1);
 }
 .dock button:active {
-  transform: scale(.9);
+  transform: scale(0.9);
 }
 .dock button svg {
   width: 24px;
@@ -93,7 +96,9 @@ footer {
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: transparent;
-  transition: fill .18s, stroke-width .18s;
+  transition:
+    fill 0.18s,
+    stroke-width 0.18s;
 }
 .dock button[aria-current] {
   color: white;
@@ -115,12 +120,21 @@ footer {
   }
 }
 @media (min-width: 760px) {
-  .dock { margin-top: 0; }
+  .dock {
+    margin-top: 0;
+  }
 }
 @media (max-height: 640px) {
-  .dock { margin-top: 6px; padding-block: 2px; }
-  .dock button { min-height: 44px; }
-  footer { padding-block: 5px max(6px, var(--safe)); }
+  .dock {
+    margin-top: 6px;
+    padding-block: 2px;
+  }
+  .dock button {
+    min-height: 44px;
+  }
+  footer {
+    padding-block: 5px max(6px, var(--safe));
+  }
 }
 .avatar {
   background: #111a;
