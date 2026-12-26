@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://huush.vercel.app/"><img width="194" alt="Open the web player" src="art/listen.svg" /></a>
-  
+  <a href="https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk"><img width="194" alt="Download Hush for Android" src="art/android.svg" /></a>
 </p>
 
 <img src="art/heart.svg" width="100%" alt="" />
@@ -31,6 +31,14 @@ Anyone with the link can join. A Jam shares display names and the online queue f
 | 📚 **Bring your library** | Import local audio or match the credits from a public Spotify link. Matching depends on catalogue availability. |
 | 🌱 **Keep a copy** | Use **Library backup** before moving devices. Exported library data doesn’t include local audio files. |
 
+## Android
+
+[Download the latest APK](https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk) · [Release notes and checksums](https://github.com/Brezzeyboi/Hush/releases/latest)
+
+Android 9 or newer. The community build installs alongside earlier Hush builds and starts with its own library. Version 0.19.0 uses a disposable test signing key. **Export your library before replacing this build.** A future APK signed with a different key requires a reinstall.
+
+Your phone decides which apps appear in its built-in music island. Hush Island is an optional floating player that requires permission to display over other apps. You can leave it off and use the standard media controls.
+
 <img src="art/heart.svg" width="100%" alt="" />
 
 ## Run it locally
@@ -41,9 +49,9 @@ cd Hush
 python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
 ```
 
-Open [localhost:3000](http://localhost:3000). The web player uses plain JavaScript and CSS. Static hosting skips server routes such as Spotify imports and Android release detection. Online Jams connect to the hosted Hush relay.
+Open [localhost:3000](http://localhost:3000). The web player uses plain JavaScript and CSS. Find the APK under **Profile → Download for Android**, in quick setup or in a Jam invite. Static hosting skips server routes such as Spotify imports and Android release detection. Online Jams connect to the hosted Hush relay. This repo contains the clients and the download and import functions. The hosted room service runs separately.
 
-Run `node --test tests/*.test.mjs` with Node.js 22 to check the release links and Jam prompts.
+Run `node --test tests/*.test.mjs` with Node.js 22 to check the release links and Jam prompts. See [the Android build guide](android/README.md) for local APK builds.
 
 ## Credits & license
 
