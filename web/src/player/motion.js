@@ -241,7 +241,8 @@ function fadePage(state, direction) {
   old.inert = true;
   old.setAttribute("aria-hidden", "true");
   old.style.height = page.clientHeight + "px";
-  old.append(...page.childNodes);
+  // Animate an inert snapshot. React still owns the live nodes during navigation.
+  old.append(...Array.from(page.childNodes, node => node.cloneNode(true)));
   for (const el of old.querySelectorAll("[id]")) el.removeAttribute("id");
   page.parentNode.append(old);
   old.scrollTop = state.y;
