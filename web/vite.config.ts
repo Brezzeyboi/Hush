@@ -27,10 +27,10 @@ function playerRuntime(): Plugin {
   return {
     name: "hush-player",
     resolveId(id) {
-      if (id === moduleId) return "\\0" + id;
+      if (id === moduleId) return "\0" + id;
     },
     load(id) {
-      if (id !== "\\0" + moduleId) return;
+      if (id !== "\0" + moduleId) return;
       const parts = files.map((file) => {
         this.addWatchFile(file);
         return readFileSync(file, "utf8");
@@ -44,7 +44,7 @@ function playerRuntime(): Plugin {
         ...parts,
         "Object.assign(window,{refreshNotificationState,refreshOutputs});",
         "}",
-      ].join("\\n");
+      ].join("\n");
     },
   };
 }
