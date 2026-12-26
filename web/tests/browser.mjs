@@ -54,7 +54,7 @@ try {
     await page.locator("#homeSections").waitFor();
     await click("profile");
     await page.locator("a.getHush").waitFor();
-    await click("settings");
+    await page.locator('#sheet [data-do="settings"]').click();
     await click("quality 320");
     await click("option autoplay");
     await click("close");
