@@ -13,6 +13,16 @@
   <a href="https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk"><img width="194" src="art/android.svg" alt="Download the latest Android APK" /></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/topics/music-player"><code>music-player</code></a>
+  <a href="https://github.com/topics/android"><code>android</code></a>
+  <a href="https://github.com/topics/jiosaavn"><code>jiosaavn</code></a>
+  <a href="https://github.com/topics/react"><code>react</code></a>
+  <a href="https://github.com/topics/typescript"><code>typescript</code></a>
+  <a href="https://github.com/topics/vite"><code>vite</code></a>
+  <a href="https://github.com/topics/pwa"><code>pwa</code></a>
+</p>
+
 <img src="art/peek.svg" width="100%" alt="" />
 
 ## Your first Jam
