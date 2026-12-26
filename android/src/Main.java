@@ -55,6 +55,14 @@ public final class Main extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new Assets());
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(ConsoleMessage message) {
+                if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR) {
+                    String file=Uri.parse(message.sourceId()==null?"":message.sourceId()).getLastPathSegment();
+                    if(file!=null && file.matches("[a-z]+[.]js"))
+                        android.util.Log.w("HushUI","Script error in "+file+" at line "+message.lineNumber());
+                }
+                return true;
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams options) {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
@@ -153,7 +161,13 @@ public final class Main extends Activity {
         if(uri!=null && "hush".equals(uri.getScheme())){
             String code=uri.getLastPathSegment();
             if(code==null)return;
-            if("jam".equals(uri.getHost()) && code.matches(JAM)) js("window.offerJam("+JSONObject.quote(code)+")");
+            if("jam".equals(uri.getHost()) && code.matches(JAM)) {
+                // Confirm the actual form was opened, without logging the invite or guest details.
+                web.evaluateJavascript("((code)=>{window.offerJam(code);"+
+                    "return !!document.querySelector('#sheet[open] #joinForm input') && "+
+                    "document.querySelector('#joinForm input').value===code;})("+JSONObject.quote(code)+")",
+                    shown -> android.util.Log.i("HushUI","Jam form matched: "+shown));
+            }
             if("listen".equals(uri.getHost()) && code.matches(POSITION)) js("window.openHandoff("+JSONObject.quote(code)+")");
         } else if(Intent.ACTION_SEND.equals(intent.getAction())){
             String text=intent.getStringExtra(Intent.EXTRA_TEXT);

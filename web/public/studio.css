@@ -98,10 +98,20 @@ small.jamCopy {display:block;font-size:13px;color:#99999e;padding:0 8px}
 
 /* Release links appear only once the latest public release has its APK. */
 html:not(.androidAvailable) #sheet .getHush { display: none }
-#sheet a.simple.getHush { text-decoration: none; color: inherit; text-align: left }
+#sheet a.simple.getHush { display:flex; gap:10px; align-items:center; text-decoration: none; color: inherit; text-align: left }
 #sheet a.simple.getHush small { color: var(--accent); font-weight: 700 }
 #sheet p.getHush { margin: 16px auto 4px; font-size: 14px; line-height: 1.8 }
 #sheet .getHush a { color: var(--accent); font-weight: 700; text-underline-offset: 4px }
 #sheet .getHush a:focus-visible, #sheet a.getHush:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px;
 }
+
+#sheet .preferenceGroup { background:#ffffff06; border-radius:20px; margin-bottom:14px; padding:14px 12px 6px }
+#sheet .preferenceGroup h3 { font-size:14px; color:var(--accent); margin:0 4px 4px }
+#sheet .preferenceGroup .simple { width:100%; min-height:50px; padding:6px 2px; gap:9px; text-align:left }
+#sheet .preferenceGroup .simple .grow { white-space:normal; overflow-wrap:anywhere; line-height:1.25 }
+#sheet .preferenceGroup .simple small:empty { display:none }
+#sheet .preferenceGroup .quality { margin:0 2px; border-top:0; padding-top:8px }
+#sheet .preferenceGroup .timeChoices { display:flex; gap:5px }
+#sheet .preferenceGroup .timeChoices button { min-width:0; min-height:44px; padding-inline:2px }
+#sheet .quick .getHush { margin:12px 0 0 }

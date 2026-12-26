@@ -102,8 +102,8 @@ function setupStep(step) {
       btn("clearLanguages","Automatic","autoLang"))+
     btn(more?"setupPage 3":"setupNext","Next"+I("ChevronRight"),"butter")+
     '</div>' + (window.HushAndroid && !more && !st.recent.length && !st.liked.length ?
-      btn("restoreStart","Import my library from 0.11","restoreStart") +
-      '<input id="setupBackup" type="file" accept="application/json,.json" hidden>' : '')+'</section>');
+      btn("restoreStart","Import my library","restoreStart") +
+      '<input id="setupBackup" type="file" accept="application/json,.json" hidden>' : '')+(!more ? androidDownloadLink("invite") : "")+'</section>');
   const backup=sheet.querySelector?.("#setupBackup");
   if(backup) backup.onchange=()=>{if(backup.files[0]) restoreBackup(backup.files[0]);};
   syncDraft();

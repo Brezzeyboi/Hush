@@ -113,7 +113,7 @@ function aboutPage(){
     '<h3>Spotify imports</h3><p>We read public Spotify embed credits and look for the same recording on JioSaavn. No Spotify sign-in.</p><h3>Type</h3><p>Nunito · SIL Open Font License</p></div>'+block("data","Library and imports","FolderHeart")+block("license","Font licence","Info")+block("notices","Open-source licences","Info"),"about");
 }
 function notificationPanel(){
-  show("Playback notifications",'<div id="mediaStatus" aria-live="polite"></div>'+
+  show("Media controls",'<div id="mediaStatus" aria-live="polite"></div>'+
     '<div class="credits"><h3>Background playback</h3><p>Home and screen lock keep music playing. Swipe Hush out of Recents to stop playback and close Jam.</p>'+
     '<p>Android places music controls in the media panel. Check the lock screen and Quick Settings too.</p></div>',"notifications");
   refreshNotificationState();
@@ -121,16 +121,19 @@ function notificationPanel(){
 function refreshNotificationState(){
   const box=$("#mediaStatus"); if(!box || !window.HushAndroid) return;
   const status=HushAndroid.notificationState(), island=HushAndroid.islandState?.();
-  const detail={permission:"Allow notifications for Hush.",disabled:"App notifications are off.",channel:"The Now playing channel is off.",ready:"Play a song to show media controls.",active:"The Android media player is active.",missing:"Android didn’t post the player."};
+  const detail={permission:"Allow notifications for Hush.",disabled:"App notifications are off.",channel:"The Now playing channel is off.",ready:"Play a song to show media controls.",active:"Android has a media session with song details.",missing:"Android couldn’t find a complete media session."};
   box.innerHTML='<p>'+esc(detail[status]||"Check Android settings.")+'</p>'+
-    (status==="missing"?btn("testNotice","Refresh player","pill wideButton"):"")+
+    (["active","missing"].includes(status)?btn("testNotice","Refresh player","pill wideButton"):"")+
     btn("noticeSettings",status==="permission"?"Allow notifications":"Notification settings","pill ghost wideButton")+
     (island?'<div class="credits"><h3>Hush Island</h3><p>A small floating player over other apps. Tap the song for controls. Long press to dismiss.</p>'+
       '<p>Optional. Enable “Display over other apps” for Hush only if you want the floating player.</p></div>'+
       btn("island "+(island==="on"?"off":"on"), island==="on"?"Turn off Hush Island":island==="permission"?"Allow display over other apps":"Enable Hush Island","pill wideButton")+
       (island==="permission"?btn("island off","Keep off","pill ghost wideButton"):""):"")+
-    (HushAndroid.vivoPhone?.()?'<div class="credits"><h3>Origin Island</h3><p>In Settings, open Notifications &amp; status bar → Origin Island. Turn on music if available. Vivo decides which players appear there.</p></div>'+
-      block("systemSettings","Open phone settings","Smartphone"):"");
+    '<div class="credits"><h3>Phone island</h3><p>'+
+    (HushAndroid.vivoPhone?.() ? "On vivo, search Settings for Origin Island and enable music if available. " :
+      "Check your status bar settings for live music controls. ")+
+    "Your phone decides which players can appear here.</p></div>"+
+    block("systemSettings","Open phone settings","Smartphone");
 }
 function studioAction(s){
   const [cmd,key,val]=s.split(" ");

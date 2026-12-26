@@ -705,37 +705,29 @@ const pref = (key, title, detail = "") =>
   "</span>" +
   (detail ? "<small>" + esc(detail) + "</small>" : "") +
   '<span aria-hidden="true" class="toggleTrack"></span></button>';
+function settingGroup(title, content) {
+  return '<section class="preferenceGroup"><h3>' + esc(title) + "</h3>" + content + "</section>";
+}
 function settings() {
-  show(
-    "Player settings",
-    block(
-      "appearance",
-      "Personalisation",
-      "Palette",
-      st.vinyl ? "Vinyl" : "Immersive",
-    ) +
-      '<div class="quality"><b>Stream quality</b><div class="timeChoices">'+
-      [96,160,320].map(n=>btn("quality "+n,n+" kbps",st.quality===n?"picked":"")).join("")+
-      "</div><small>Applies to the next song when available.</small></div>" +
-      block("sound", "Equaliser", "SlidersVertical") +
-      block("effects", "Audio effects", "AudioLines") +
-      (window.HushAndroid ? block("notifications","Playback notifications","Smartphone","Android")+block("pinPlayer","Add home screen widget","Disc3") : "") +
-      block(
-        "sleep",
-        "Sleep timer",
-        "Moon",
-        st.sleepEnd
-          ? "End of track"
-          : st.sleep > Date.now()
-            ? Math.ceil((st.sleep - Date.now()) / 60000) + " min"
-            : "Off",
-      ) +
-      pref("autoplay", "Autoplay similar songs") +
-      block("data", "Library backup", "FolderHeart") +
-      androidDownloadLink() +
-      block("about", "About Hush", "Info"),
-    "settings",
-  );
+  const sleep = st.sleepEnd ? "End of track" : st.sleep > Date.now()
+    ? Math.ceil((st.sleep - Date.now()) / 60000) + " min" : "Off";
+  const quality = [96, 160, 320].map(rate =>
+    btn("quality " + rate, rate + " kbps", st.quality === rate ? "picked" : "")
+  ).join("");
+  const sound = '<div class="quality"><b>Stream quality</b>' +
+    '<div class="timeChoices" role="group" aria-label="Stream quality">' + quality +
+    "</div><small>Applies to the next song when available.</small></div>" +
+    block("sound", "Equaliser", "SlidersVertical") +
+    block("effects", "Audio effects", "AudioLines");
+  const playerOptions = block("appearance", "Appearance", "Palette", st.vinyl ? "Vinyl" : "Immersive") +
+    pref("autoplay", "Autoplay similar songs") + block("sleep", "Sleep timer", "Moon", sleep);
+  const androidOptions = window.HushAndroid ? settingGroup("Android",
+    block("notifications", "Media controls & island", "Smartphone") +
+    block("pinPlayer", "Add home screen widget", "Disc3")) : "";
+  show("Player settings",
+    settingGroup("Player", playerOptions) + androidOptions + settingGroup("Sound", sound) +
+    settingGroup("Library & app", block("data", "Library backup", "FolderHeart") +
+      androidDownloadLink() + block("about", "About Hush", "Info")), "settings");
 }
 function profile() {
   show("Profile", profileCard() +

@@ -1,5 +1,5 @@
 // Static resources only. Navigation always respects the private site's sign-in gate.
-const VERSION = "hush-ui-19.0";
+const VERSION = "hush-ui-19.1";
 const files = [
   "/style.css", "/desktop.js", "/desktop.css",
   "/studio.css", "/android.js",
