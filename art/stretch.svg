@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 96" width="1000" height="96">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tail { transform-origin: 452px 49px; animation: swish 4.2s ease-in-out infinite; }
+    }
+    @keyframes swish {
+      0%, 100% { transform: rotate(0); }
+      38% { transform: rotate(-22deg); }
+      75% { transform: rotate(6deg); }
+    }
+  </style>
+  <g fill="#fcd842">
+    <path stroke="#fcd842" stroke-width="4" stroke-linecap="round" d="M12 82H988"/>
+    <path class="tail" stroke="#fcd842" stroke-width="16" fill="none" stroke-linecap="round" d="M452 51Q450 26 462 14"/>
+    <path d="M444 82V48C444 32 478 25 489 42Q494 49 498 57Q505 49 511 48L514 56L525 66Q525 74 515 74L547 77Q553 77 553 82H492Q486 81 484 71C481 54 461 51 458 71L457 82Z"/>
+    <path fill="#0b0b0e" d="M505 64Q510 69 516 63Q515 73 505 64"/>
+  </g>
+</svg>

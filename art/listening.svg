@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 106" width="1000" height="106">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .nod { transform-origin: 500px 83px; animation: nod 2.3s ease-in-out infinite; }
+      .note { animation: float 2.3s ease-in-out infinite; }
+      .echo { animation-delay: -1.15s; }
+    }
+    @keyframes nod {
+      0%, 50%, 100% { transform: translateY(0) rotate(-1deg); }
+      22%, 72% { transform: translateY(2.7px) rotate(3deg); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(2px); }
+      50% { transform: translateY(-6px); }
+    }
+  </style>
+  <path d="M12 53H390M610 53H988" stroke="#fcd842" stroke-width="4" stroke-linecap="round"/>
+  <defs>
+    <clipPath id="tile"><rect x="450" y="3" width="100" height="100" rx="30"/></clipPath>
+    <path id="note" d="M-4 4a7 5.5 -22 1 0 5 5V-4l9 2V-9l-14 -3Z"/>
+  </defs>
+  <g fill="#fcd842">
+    <rect x="450" y="3" width="100" height="100" rx="30"/>
+    <g class="note"><use href="#note" transform="translate(421 52) rotate(-12)"/></g>
+    <g class="note echo"><use href="#note" transform="translate(580 48) rotate(14)"/></g>
+  </g>
+  <g clip-path="url(#tile)">
+    <g class="nod">
+      <path d="M454 112Q459 86 479 72Q466 60 467 34Q467 26 472 26Q482 26 492 30Q504 23 520 30L528 29Q532 28 534 36Q539 58 516 70Q518 93 517 114Z" fill="#0b0b0e"/>
+      <path d="M506 38Q513 43 519 34Q518 46 506 38" fill="#fcd842"/>
+      <path d="M486 51C474 17 491 10 502 26" stroke="#fff3d2" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+      <circle cx="487" cy="53" r="13.7" fill="#fff3d2"/>
+      <path d="M482 60C476 54 481 44 490 45C481 47 480 55 482 60" fill="#121216"/>
+    </g>
+  </g>
+</svg>

@@ -1,49 +1,55 @@
 <p align="center">
-  <img width="100%" src="art/hush.svg" alt="Hush, with a little yellow bunny listening under a sky of vinyl" />
+  <img width="100%" src="art/hush.svg" alt="Hush" />
 </p>
-<h3 align="center">One queue for the whole group chat.</h3>
-<p align="center">A music player for Android and the web. Bring a playlist, pass a song to another screen, or let a friend pick what comes next.</p>
+
+<h3 align="center">One queue for the group chat.</h3>
+<p align="center">
+  Play music on Android and the web.<br />
+  Start a Jam and pick songs together.
+</p>
 
 <p align="center">
-  <a href="https://huush.vercel.app/"><img width="194" alt="Open the web player" src="art/listen.svg" /></a>
-  <a href="https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk"><img width="194" alt="Download Hush for Android" src="art/android.svg" /></a>
+  <a href="https://huush.vercel.app/"><img width="194" src="art/listen.svg" alt="Open web player" /></a>
+  <a href="https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk"><img width="194" src="art/android.svg" alt="Download the latest Android APK" /></a>
 </p>
 
-<img src="art/heart.svg" width="100%" alt="" />
+<img src="art/peek.svg" width="100%" alt="" />
 
 ## Your first Jam
 
-1. **Pick the opener.** Play a song from the online catalogue and open **Profile → Jam**.
-2. **Send the invite.** Choose **Start online Jam** and share the link with friends. They can join in a browser without installing anything.
-3. **Take turns.** Add songs to the queue, send a reaction or follow the host. The host chooses whether guests can control playback.
+1. **Pick the opener.** Play a song from the online catalogue and go to **Profile → Jam**.
+2. **Invite the group.** Choose **Start online Jam** and send the link. Friends can open Hush or stay in their browser.
+3. **Pass the queue.** Guests can add songs and react. You decide whether they can control playback.
 
 Anyone with the link can join. A Jam shares display names and the online queue for up to two hours. Each device loads its own stream. Local audio stays on your device.
 
-<img src="art/moon.svg" width="100%" alt="" />
+<img src="art/listening.svg" width="100%" alt="" />
 
-## A little room of your own
+## Listening solo
 
-| | Try this |
+| If you want to… | Try this |
 | --- | --- |
-| 🎧 **Tune the sound** | Choose a streaming quality, shape the equaliser or set a sleep timer for the end of the song. |
-| 🍑 **Make it yours** | Switch between vinyl and immersive views. Pick Butter, Peach, Mint, Iris or Snow as your accent. |
-| 🪐 **Switch screens** | Open **Switch device** to send a link with your current song and listening position. |
-| 📚 **Bring your library** | Import local audio or match the credits from a public Spotify link. Matching depends on catalogue availability. |
-| 🌱 **Keep a copy** | Use **Library backup** before moving devices. Exported library data doesn’t include local audio files. |
+| Wind down | Set the sleep timer to stop at the end of the song. |
+| Find your sound | Choose a streaming quality and adjust the equaliser. |
+| Change the mood | Switch between vinyl and immersive views. Choose Butter, Peach, Mint, Iris or Snow as your accent. |
+| Pick up on another screen | Use **Switch device** to share the current song and your place in it. |
+| Bring a playlist over | Import local audio or match tracks from a public Spotify link. Matches depend on catalogue availability. |
 
-## Android
+### Hush for Android
 
-[Download the latest APK](https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk) · [Release notes and checksums](https://github.com/Brezzeyboi/Hush/releases/latest)
+[Download the APK](https://github.com/Brezzeyboi/Hush/releases/latest/download/Hush.apk) · [Release notes and checksums](https://github.com/Brezzeyboi/Hush/releases/latest) · Android 9 or newer
 
-Android 9 or newer. The community build installs alongside earlier Hush builds and starts with its own library. Version 0.19.0 uses a disposable test signing key. **Export your library before replacing this build.** A future APK signed with a different key requires a reinstall.
+On the [web player](https://huush.vercel.app/), look for **Download for Android** in Profile, quick setup or a Jam invite.
 
-Your phone decides which apps appear in its built-in music island. Hush Island is an optional floating player that requires permission to display over other apps. You can leave it off and use the standard media controls.
+**Moving your library?** The community app installs alongside earlier Hush builds and starts with its own library. Version 0.19.0 uses a disposable test signing key. Before replacing it with a differently signed build, export a copy using **Library backup**, then uninstall and reinstall. You'll need to select local audio files again.
 
-<img src="art/heart.svg" width="100%" alt="" />
+**Media controls.** Your phone decides which apps appear in its built-in music island. For a floating player, enable Hush Island and grant permission to display over other apps. Standard media controls work with Hush Island off.
 
-## Make Hush yours
+<img src="art/stretch.svg" width="100%" alt="" />
 
-Start with Node.js 22.12 or later and npm.
+## Build Hush
+
+Use Node.js 22.12 or later and npm.
 
 ```sh
 git clone https://github.com/Brezzeyboi/Hush.git
@@ -52,22 +58,20 @@ npm ci
 npm run dev
 ```
 
-Visit [localhost:5173](http://localhost:5173). Try editing the welcome carousel in [Home.tsx](web/src/components/Home.tsx) or the Jam invite in [Panels.tsx](web/src/components/Panels.tsx).
+Open [localhost:5173](http://localhost:5173). Try changing the carousel in [Home.tsx](web/src/components/Home.tsx) or the Jam invite in [Panels.tsx](web/src/components/Panels.tsx).
 
-| Where to look | What lives there |
+| Inside the repo | Where to start |
 | --- | --- |
 | [React 19 + TypeScript](web/src/components) | Home, Search, Library, Now Playing, Profile, Settings and Jam invites |
-| [Playback](web/src/media) | Stream quality selection and the Android transport |
+| [Playback](web/src/media) | Stream selection and the Android audio bridge |
 | [Player controllers](web/src/player) | Shared JavaScript for the queue, gestures, discovery, sync and extra dialogs |
-| [Android](android/README.md) | Native media controls, widgets, the optional floating player and APK build steps |
+| [Android](android/README.md) | Media controls, widgets, the floating player and local APK builds |
 
 Run `npm test`, then `npm run build` for type checks and a production build. With Chrome installed, `npm run smoke` checks the built player at phone and desktop widths.
 
-The web client was reconstructed from the deployed player and rebuilt with React. Vite writes bundles to `web/dist` at build time. [Read the web guide](web/README.md) for the project structure and local service setup.
+The web client was reconstructed from the deployed player and rebuilt with React. Vite writes bundles to `web/dist`. The local dev server skips the release and Spotify functions. Online Jams use a separately hosted room service. See the [web guide](web/README.md) for details.
 
-On the [live site](https://huush.vercel.app/), find **Download for Android** in Profile, quick setup or a Jam invite. The local Vite server skips the release and Spotify functions. Online Jams use a separately hosted room service.
-
-<img src="art/moon.svg" width="100%" alt="" />
+<img src="art/goodnight.svg" width="100%" alt="" />
 
 ## Credits & license
 

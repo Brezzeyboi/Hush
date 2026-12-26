@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="90" viewBox="0 0 1000 90">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .snore { animation: snore 4.8s ease-out infinite; }
+      .second { animation-delay: -2.4s; }
+    }
+    @keyframes snore {
+      from { transform: translate(-3px, 3px); opacity: 0; }
+      22%, 64% { opacity: 1; }
+      to { transform: translate(4px,-6px); opacity: 0; }
+    }
+  </style>
+  <path stroke="#fcd842" stroke-width="4" stroke-linecap="round" d="M12 50H425M575 50H988"/>
+  <g transform="translate(443 -5) scale(.088)">
+    <path fill="#0b0b0e" stroke="#fcd842" stroke-width="39" stroke-linejoin="round" fill-rule="evenodd" d="M350 597
+      C313 530 289 423 338 339 Q351 317 384 336 Q423 356 456 393
+      Q506 369 556 360 Q581 295 620 258 Q636 243 648 256 Q672 280 690 335
+      C863 329 1003 471 1001 641 C1000 834 831 1018 617 1018
+      C474 1018 345 929 298 808 C258 704 337 616 440 613
+      C519 610 599 651 645 728 Q647 730 646 725
+      C601 584 466 533 350 597Z
+      M536 513 Q531 505 541 509 C579 532 636 523 654 471 Q659 462 660 476
+      C665 548 572 573 536 513Z"/>
+  </g>
+  <g stroke="#fcd842" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path class="snore" d="M533 29h8l-8 8h8"/>
+    <path class="snore second" d="M547 13h12l-12 12h12"/>
+  </g>
+</svg>
