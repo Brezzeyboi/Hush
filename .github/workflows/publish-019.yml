@@ -1,0 +1,58 @@
+name: Publish Hush 0.19.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-019.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: release-019
+jobs:
+  publish:
+    if: github.repository == 'Brezzeyboi/Hush' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_ID: "51917343426"
+      BUILD_SHA: "10bc4cf8a98190121066cfaa021cceb562a1aab6"
+    steps:
+      - name: Verify the exact tested build and downloaded files
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_ID" | jq -e --arg sha "$BUILD_SHA" '
+            .head_sha == $sha and .conclusion == "success" and .head_branch == "main"
+            and .event == "push" and .path == ".github/workflows/android.yml"'
+          gh run download "$BUILD_ID" --name Hush-Android
+          sha256sum --check SHA256SUMS
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$tools/apksigner" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          fi
+          "$tools/apksigner" verify --verbose --print-certs Hush.apk
+          "$tools/aapt" dump badging Hush.apk > app.txt
+          grep "^package: name='app.hush.player.community'.*versionName='0.19.0'" app.txt
+      - name: Publish the signed app and checksum together
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          ## Hush for Android · First community build
+
+          Download **Hush.apk** below on Android 9 or newer. The source archives are for developers.
+
+          * Join a Jam from an invite, or share a listening link with a friend.
+          * Control playback from the lock screen and media panel.
+          * Try the optional Hush Island floating player. Phone manufacturers control support for their built-in islands.
+          * Find player, Android and sound preferences in one place. App-triggered haptics are removed.
+
+          **Before installing**  This build uses its own app ID and a disposable test signing key. It can coexist with earlier Hush builds. Export your library before replacing this installation. Future builds signed with another key require reinstalling. Local audio files stay on your device.
+
+          Built from the reconstructed Android project. The APK passed signature checks and an offline Jam invite smoke test on an Android 14 emulator. Playback and device-specific island behavior still need physical phone testing.
+
+          [Web player](https://huush.vercel.app/) · [Build guide](https://github.com/Brezzeyboi/Hush/blob/v0.19.0/android/README.md)
+          NOTES
+          gh release create v0.19.0 Hush.apk SHA256SUMS --target "$BUILD_SHA" \
+            --title "Hush 0.19.0 · First community build" --notes-file notes.md --latest
