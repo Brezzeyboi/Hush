@@ -41,17 +41,33 @@ Your phone decides which apps appear in its built-in music island. Hush Island i
 
 <img src="art/heart.svg" width="100%" alt="" />
 
-## Run it locally
+## Make Hush yours
+
+Start with Node.js 22.12 or later and npm.
 
 ```sh
 git clone https://github.com/Brezzeyboi/Hush.git
-cd Hush
-python3 -m http.server 3000 --bind 127.0.0.1 --directory web/public
+cd Hush/web
+npm ci
+npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The web player uses plain JavaScript and CSS. Find the APK under **Profile → Download for Android**, in quick setup or in a Jam invite. Static hosting skips server routes such as Spotify imports and Android release detection. Online Jams connect to the hosted Hush relay. This repo contains the clients and the download and import functions. The hosted room service runs separately.
+Visit [localhost:5173](http://localhost:5173). Try editing the welcome carousel in [Home.tsx](web/src/components/Home.tsx) or the Jam invite in [Panels.tsx](web/src/components/Panels.tsx).
 
-Run `node --test tests/*.test.mjs` with Node.js 22 to check the release links and Jam prompts. See [the Android build guide](android/README.md) for local APK builds.
+| Where to look | What lives there |
+| --- | --- |
+| [React 19 + TypeScript](web/src/components) | Home, Search, Library, Now Playing, Profile, Settings and Jam invites |
+| [Playback](web/src/media) | Stream quality selection and the Android transport |
+| [Player controllers](web/src/player) | Shared JavaScript for the queue, gestures, discovery, sync and extra dialogs |
+| [Android](android/README.md) | Native media controls, widgets, the optional floating player and APK build steps |
+
+Run `npm test`, then `npm run build` for type checks and a production build. With Chrome installed, `npm run smoke` checks the built player at phone and desktop widths.
+
+The web client was reconstructed from the deployed player and rebuilt with React. Vite writes bundles to `web/dist` at build time. [Read the web guide](web/README.md) for the project structure and local service setup.
+
+On the [live site](https://huush.vercel.app/), find **Download for Android** in Profile, quick setup or a Jam invite. The local Vite server skips the release and Spotify functions. Online Jams use a separately hosted room service.
+
+<img src="art/moon.svg" width="100%" alt="" />
 
 ## Credits & license
 

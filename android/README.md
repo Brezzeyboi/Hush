@@ -1,17 +1,17 @@
 # Hush for Android
 
-Android 9 (API 28) or newer. The app bundles the same HTML, CSS and JavaScript as the web player. The bundled UI can open offline. Online search, streaming, artwork, imports and online Jams depend on external services.
+Android 9 (API 28) or newer. Builds from main package the React player from `web/dist` inside a WebView. The 0.19.0 release predates the React migration. The bundled UI can open offline. Online search, streaming, artwork, imports and online Jams depend on external services.
 
 ## Local build
 
-Use Linux or macOS with Java 17, ZIP and Android SDK Platform 35 plus Build Tools 35.0.0. Set ANDROID_HOME to your SDK path. From the repository root run
+Use Linux or macOS with Node.js 22.12 or later, npm, Java 17, ZIP and Android SDK Platform 35 plus Build Tools 35.0.0. Set ANDROID_HOME to your SDK path. From the repository root run
 
 ```sh
 bash android/build.sh
 adb install -r android/build/Hush.apk
 ```
 
-The script assembles Android resources, compiles Java and DEX, aligns the package, verifies its signature and writes a checksum. It creates a local development key in `~/.android/hush-community.jks` by default.
+The script installs the locked web dependencies, builds the web client, assembles Android resources, compiles Java and DEX, aligns the package, verifies its signature and writes a checksum. It creates a local development key in `~/.android/hush-community.jks` by default.
 
 The 0.19.0 community release uses a disposable CI test key and the package ID `app.hush.player.community`. It installs separately from the original Hush and Preview builds. A future build signed by a different key requires exporting your library, uninstalling the community build and installing the new one. Keep the old app until the backup is safe. Local media needs to be selected again.
 
