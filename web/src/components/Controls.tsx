@@ -1,3 +1,5 @@
+import { mediaURL as coverURL } from "../media/sources";
+export { coverURL };
 import type { ReactNode } from "react";
 import { glyphs, ring } from "../glyphs";
 
@@ -71,12 +73,6 @@ export function Action({
       {children}
     </button>
   );
-}
-export function coverURL(art: CoverArt) {
-  return typeof art === "string" &&
-    /^https:\/\/([\w-]+\.)*(saavncdn\.com|jiosaavn\.com)\//i.test(art)
-    ? art
-    : "";
 }
 export function Cover({
   art,

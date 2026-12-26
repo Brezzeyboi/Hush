@@ -37,6 +37,9 @@ function playerRuntime(): Plugin {
       });
       return [
         'import {glyphs,ring} from "/src/glyphs.ts";',
+        'import {AndroidStream} from "/src/media/AndroidStream.ts";',
+        'import {mediaURL as url,selectStreams} from "/src/media/sources.ts";',
+        'import {onlineId,inviteId,randomRoomId} from "/src/jam/links.ts";',
         'import * as HushMeta from "/src/metadata.ts";',
         'import catalog from "/src/data/catalog.json";',
         'import migratedLists from "/src/data/migrate.json";',

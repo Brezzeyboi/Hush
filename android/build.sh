@@ -4,7 +4,10 @@ cd "$(dirname "$0")"
 tools="$ANDROID_HOME/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
 platform="$ANDROID_HOME/platforms/android-35/android.jar"
 assets=../web/dist
-if [[ ! -s "$assets/index.html" ]]; then (cd ../web && npm ci && npm run build); fi
+if [[ "${HUSH_USE_BUILT_WEB:-0}" != 1 ]]; then
+  (cd ../web && npm ci && npm run build)
+fi
+test -s "$assets/index.html"
 out=build
 rm -rf "$out"
 mkdir -p "$out"/{gen,dex,classes,res/drawable}

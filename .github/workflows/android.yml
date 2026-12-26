@@ -30,7 +30,7 @@ jobs:
       - name: Compile, align and verify Android app
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
-          bash android/build.sh
+          HUSH_USE_BUILT_WEB=1 bash android/build.sh
       - name: Enable KVM on this runner
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules

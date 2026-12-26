@@ -1,87 +1,20 @@
-// Match the queue's media-element interface without playing a second stream.
-// Time comes from Android. Interpolation only animates the UI between samples.
-class AndroidStream {
-  paused = true;
-  ended = false;
-  seeking = false;
-  readyState = 0;
-  duration = 0;
-  src = "";
-  position = 0;
-  clock = 0;
-  serial = 0;
-  get currentTime() {
-    const offset =
-      this.paused || this.seeking || !this.readyState
-        ? 0
-        : Math.min(0.32, Math.max(0, (performance.now() - this.clock) / 1000));
-    return Math.min(this.duration || Infinity, this.position + offset);
-  }
-  set currentTime(t) {
-    this.position = t;
-    this.clock = performance.now();
-    this.ended = false;
-    this.seeking = true;
-    this.send("seek", Math.round(t * 1000));
-  }
-  send(action, value = 0) {
-    if (this.serial) HushAndroid.transport(this.serial, action, value);
-  }
-  getAttribute(k) {
-    return this[k];
-  }
-  removeAttribute() {
-    this.src = "";
-  }
-  canPlayType(type) {
-    return $("#audio").canPlayType(type);
-  }
-  load() {
-    this.send("release");
-    Object.assign(this, {
-      serial: 0,
-      readyState: 0,
-      level: 1,
-      duration: 0,
-      position: 0,
-      seeking: false,
-      ended: false,
-      paused: true,
-    });
-  }
-  async play() {
-    if (this.readyState && this.serial) {
-      this.send("play");
-      return;
-    }
-    this.serial = ++generation;
-    const t = cur();
-    this.paused = false;
-    this.duration = t.duration || 0;
-    this.position = pendingTime || 0;
-    HushAndroid.stream(
-      this.serial,
-      this.src,
-      Math.round(this.position * 1000),
-      shortName(t.name),
-      names(t),
-      url(t.image),
-      Math.round(this.duration * 1000),
-      String(t.id),
-      t.album?.name || "",
-    );
-  }
-  pause() {
-    if (this.paused) return;
-    this.position = this.currentTime;
-    this.paused = true;
-    this.send("pause");
-    this.onpause?.();
-  }
-}
-let generation = 0,
-  browserAudio = audio,
-  standardAudio = new AndroidStream(),
+// Read fresh metadata on each play. The native bridge exists only inside Hush.
+let browserAudio = audio,
+  standardAudio = new AndroidStream(
+    () => window.HushAndroid,
+    () => {
+      const track = cur();
+      return {
+        id: String(track.id),
+        title: shortName(track.name),
+        artist: names(track),
+        art: url(track.image),
+        album: track.album?.name || "",
+        duration: track.duration,
+        position: pendingTime,
+      };
+    },
+  ),
   useBrowser = false;
 const needsEffects = () =>
   st.bands?.some(Boolean) ||

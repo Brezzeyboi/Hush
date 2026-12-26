@@ -76,6 +76,32 @@ try {
       "Passed mobile/desktop navigation, invite, download, preferences and search at " +
         width,
     );
+    // Simulate the media element so a track can reach Now Playing offline.
+    await page.evaluate(() => {
+      const audio = document.getElementById("audio");
+      let paused = true;
+      Object.defineProperties(audio, {
+        src: { writable: true, value: "" },
+        paused: { get: () => paused },
+        duration: { value: 180 },
+      });
+      audio.play = async () => {
+        paused = false;
+        audio.onplaying?.();
+      };
+      audio.pause = () => {
+        paused = true;
+        audio.onpause?.();
+      };
+    });
+    await click("search");
+    await query.fill("Tu Mil");
+    await page.locator('#page .matches [data-do="song 0"]').click();
+    const title = page.locator("#player .now h1");
+    await title.waitFor({ state: "attached" });
+    assert.match(await title.textContent(), /Tu Mil/i);
+    assert.deepEqual(errors, []);
+    console.log("Passed offline player selection at " + width);
     await page.close();
   }
 } finally {

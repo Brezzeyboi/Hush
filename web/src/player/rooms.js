@@ -1,23 +1,6 @@
 // One Hush player and queue for both transports. Each listener resolves the
 // shared catalogue IDs independently. No files, stream URLs or profile photos.
 let room = null;
-const onlineId = (id) =>
-  typeof id === "string" &&
-  /^[a-zA-Z0-9_-]{1,40}$/.test(id) &&
-  !id.startsWith("local-") &&
-  !(id in Object.prototype);
-function inviteId(text) {
-  const match = String(text)
-    .trim()
-    .match(
-      /(?:^|#jam=|hush:\/\/jam\/|Join my Hush Jam · )([a-f0-9]{24})(?:\s|$)/i,
-    );
-  return match?.[1]?.toLowerCase() || "";
-}
-const randomRoomId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
 function receiveJam() {
   const id = inviteId(location.hash);
   if (id) {

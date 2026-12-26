@@ -18,12 +18,7 @@ const decode = (s) =>
     (k) =>
       ({ "&amp;": "&", "&quot;": '"', "&#34;": '"', "&nbsp;": " " })[k] || "'",
   );
-const idok = (id) => /^[\w-]+$/.test(String(id)),
-  url = (s) =>
-    typeof s === "string" &&
-    /^https:\/\/([\w-]+\.)*(saavncdn\.com|jiosaavn\.com)\//i.test(s)
-      ? s
-      : "";
+const idok = (id) => /^[\w-]+$/.test(String(id));
 function btn(action, content, c = "", label = "") {
   return (
     '<button type="button" data-do="' +
@@ -1309,25 +1304,8 @@ function loadSong(pos = 0) {
   tryStream();
   save();
 }
-function streamOrder(t) {
-  // Older library entries store the rate in the CDN filename only.
-  const choices = t.streams
-    .map((src, index) => ({
-      src: url(src),
-      rate:
-        t.rates?.[index] ||
-        Number(src.match(/_(96|160|320)\./)?.[1]) ||
-        (t.streams.length === 3 ? [96, 160, 320][index] : 0),
-    }))
-    .filter((item) => item.src);
-  const score = (rate) =>
-    !rate
-      ? 1000
-      : rate <= st.quality
-        ? st.quality - rate
-        : 400 + rate - st.quality;
-  choices.sort((a, b) => score(a.rate) - score(b.rate));
-  return uniq(choices.map((item) => item.src));
+function streamOrder(track) {
+  return selectStreams(track, st.quality);
 }
 async function tryStream() {
   clearTimeout(loadAlarm);
