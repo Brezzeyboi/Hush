@@ -1,0 +1,299 @@
+html {
+  overscroll-behavior: none;
+}
+body.still *,
+body.still *:before,
+body.still *:after {
+  animation: none !important;
+  transition: none !important;
+}
+#mini {
+  touch-action: pan-x;
+}
+.profile {
+  background: linear-gradient(155deg, #212020, #191919);
+  border-radius: 18px;
+  text-align: center;
+  padding: 24px 4px 5px;
+  margin-bottom: 13px;
+}
+.profile .pill {
+  background: #121212bf;
+  font-size: 14px;
+  margin: 4px 0 38px;
+}
+.profile .between > div {
+  flex: 1;
+}
+.cat {
+  width: 74px;
+  border-radius: 19px;
+  margin: 12px 0;
+}
+.pair,
+.swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.swatches {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 24px;
+}
+.swatches button {
+  min-width: 0;
+}
+.swatches .art {
+  width: 100%;
+  border-radius: 9px;
+}
+.swatches .chosen,
+.choice.chosen {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.choice {
+  flex-direction: column;
+  position: relative;
+  font-size: 14px;
+  padding: 5px 5px 10px;
+  border-radius: 14px;
+  background: #ffffff08;
+}
+.choice > .art,
+.sample {
+  width: 100%;
+  aspect-ratio: 1.46;
+  border-radius: 9px;
+}
+.choice > svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #121212;
+  border-radius: 50%;
+  padding: 2px;
+}
+.sample {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: #242424;
+}
+.sample:before {
+  content: "";
+  width: 51%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(#e3b493 24%, transparent 25%),
+    conic-gradient(#121212, #454545, #111, #333, #111);
+  border-radius: 50%;
+  position: absolute;
+  right: 12%;
+}
+.sample > .art {
+  width: 54%;
+  margin-right: 22%;
+  border-radius: 3px;
+}
+.trace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 100%;
+}
+.trace i {
+  width: 76%;
+  height: 2px;
+  background: #fffb;
+}
+.trace i:before {
+  content: "";
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: -5px 0 0 40%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.bgchoice .pill {
+  font-size: 14px;
+  min-width: 0;
+  padding: 0 14px;
+}
+#sheet .pair + .section,
+#sheet .swatches + .section {
+  position: static;
+  margin: 17px 0 10px;
+}
+.selected .art {
+  outline: 2px solid #f5db99;
+  outline-offset: 2px;
+}
+.card .art.round {
+  border-radius: 50%;
+}
+.mover {
+  transition: background 0.15s;
+}
+.moving {
+  opacity: 0.5;
+}
+.target {
+  box-shadow: 0 2px #d6e9e7;
+}
+.grip {
+  touch-action: none;
+  cursor: grab;
+  color: var(--sub);
+}
+.grip svg {
+  width: 24px;
+}
+#sort .track > .left {
+  gap: 9px;
+}
+#sort .art {
+  width: 40px;
+}
+dialog {
+  overscroll-behavior: contain;
+}
+dialog.words {
+  overflow: hidden;
+}
+dialog.words .lyricSong {
+  padding: 0 0 15px;
+}
+#lyrics {
+  height: 52dvh;
+  overflow: auto;
+  scrollbar-width: none;
+  position: relative;
+  padding: 35px 0 65px;
+}
+#lyrics button {
+  opacity: 0.78;
+  transition:
+    opacity 0.24s,
+    color 0.24s;
+  gap: 15px;
+}
+#lyrics button.sing {
+  opacity: 1;
+}
+#lyrics small {
+  font: 12px Nunito;
+  opacity: 0;
+}
+#sheet.manual #lyrics small {
+  opacity: 1;
+}
+.live {
+  display: none;
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#sheet.manual .live {
+  display: flex;
+}
+.effect {
+  display: block;
+  padding: 12px 0 5px;
+}
+.effect input {
+  margin-top: 16px;
+}
+.effect output {
+  color: var(--sub);
+}
+.night {
+  padding: 28px 19px 19px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #212020, #191919);
+}
+.dial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: min(215px, 52vw, 33dvh);
+  aspect-ratio: 1;
+  margin: 0 auto 29px;
+}
+.dial:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ink) var(--angle), #fff3 var(--angle));
+  mask: radial-gradient(transparent 68%, black 69%);
+}
+.dial strong {
+  font-size: clamp(22px, 6vw, 33px);
+}
+.dial small {
+  color: var(--ink);
+}
+@media (max-width: 370px) {
+  .tabs {
+    gap: 13px;
+    font-size: 15px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .tools .pill {
+    padding: 0 16px;
+  }
+  .sliders {
+    gap: 1px;
+  }
+}
+@media (hover: hover) {
+  button:hover {
+    opacity: 0.86;
+  }
+  .card:hover .art {
+    transform: translateY(-2px);
+  }
+  .card .art {
+    transition: transform 0.22s;
+  }
+}
+
+#sheet > .section:not(:first-child) {
+  position: static;
+}
+#sheet .lyricSong .fill svg {
+  width: 20px;
+}
+#sheet .lyricSong .art {
+  width: 46px;
+}
+#sheet h2 {
+  line-height: 1.22;
+}
+@media (max-height: 570px) {
+  #lyrics {
+    height: 36dvh;
+  }
+}
+
+#player .now {
+  position: relative;
+}
+
+.languages {display:flex; flex-wrap:wrap; gap:9px; margin:18px 0}
+.languages button {font-size:15px; min-height:43px; padding:0 17px}
+.wordsTimed {white-space:pre-wrap}
+.sing .wordsTimed span {color:#aca899;transition:color .12s}
+.sing .wordsTimed span.sung {color:var(--accent)}
+#page .lib > p {line-height:1.5;font-size:14px}

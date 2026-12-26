@@ -1,0 +1,9 @@
+{
+  "regions":["bom1"],
+  "rewrites":[{"source":"/spotify/:kind/:id","destination":"/api/spotify?kind=:kind&id=:id"}],
+  "headers":[{"source":"/(.*)","headers":[
+    {"key":"Referrer-Policy","value":"no-referrer"},
+    {"key":"X-Content-Type-Options","value":"nosniff"},
+    {"key":"X-Frame-Options","value":"DENY"}
+  ]}]
+}

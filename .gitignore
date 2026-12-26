@@ -1,0 +1,15 @@
+*.jks
+*.keystore
+*.apk
+*.aab
+*.idsig
+*.pem
+*.p12
+.env*
+.vercel/
+node_modules/
+build/
+.gradle/
+local.properties
+__pycache__/
+.DS_Store
