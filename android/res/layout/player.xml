@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+ android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/pill"
+ android:padding="10dp" android:layout_width="match_parent" android:layout_height="match_parent">
+ <ImageView android:id="@+id/cover" android:src="@drawable/cover" android:layout_width="40dp" android:layout_height="40dp"/>
+ <TextView android:id="@+id/title" android:text="Hush" android:maxLines="2" android:ellipsize="end"
+    android:textColor="#fff5dd" android:paddingHorizontal="8dp" android:layout_width="0dp"
+    android:layout_height="wrap_content" android:layout_weight="1"/>
+ <ImageButton android:id="@+id/prev" android:src="@android:drawable/ic_media_previous" android:contentDescription="Previous" android:background="@android:color/transparent" android:tint="#ffe18a" android:layout_width="40dp" android:layout_height="48dp"/>
+ <ImageButton android:id="@+id/play" android:src="@android:drawable/ic_media_play" android:contentDescription="Play or pause" android:background="@android:color/transparent" android:tint="#ffe18a" android:layout_width="40dp" android:layout_height="48dp"/>
+ <ImageButton android:id="@+id/next" android:src="@android:drawable/ic_media_next" android:contentDescription="Next" android:background="@android:color/transparent" android:tint="#ffe18a" android:layout_width="40dp" android:layout_height="48dp"/>
+</LinearLayout>
